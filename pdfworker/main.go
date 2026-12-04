@@ -335,15 +335,19 @@ func processJob(ctx context.Context, conn *pgx.Conn, orderID int) error {
 		"SELECT customer_email, fulfillment_type FROM orders WHERE id=$1", orderID,
 	).Scan(&customerEmail, &fulfillmentType)
 	if err == nil && fulfillmentType == "digital" && customerEmail != "" {
-    if emailErr := sendDigitalEmail(OrderEmailData{
+    secondaryAlphabet := ""
+		if cfg.SecondaryAlphabet != nil {
+			secondaryAlphabet = *cfg.SecondaryAlphabet
+		}
+		if emailErr := sendDigitalEmail(OrderEmailData{
 			CustomerEmail:     customerEmail,
 			PrimaryAlphabet:   cfg.PrimaryAlphabet,
-			SecondaryAlphabet: "",
+			SecondaryAlphabet: secondaryAlphabet,
 			KeycapMode:        string(cfg.KeyMode),
 			DownloadURL:       downloadURL,
 		}); emailErr != nil {
-        fmt.Printf("Error enviando email (order %d): %v\n", orderID, emailErr)
-    }
+			fmt.Printf("Error enviando email (order %d): %v\n", orderID, emailErr)
+		}
 
 
 	}

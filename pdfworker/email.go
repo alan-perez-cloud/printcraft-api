@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
@@ -19,11 +20,36 @@ type OrderEmailData struct {
 	DownloadURL       string
 }
 
+var keycapLabels = map[string]string{
+	"white": "Blanco",
+	"black": "Negro",
+	"gray":  "Plomo",
+}
+
+func formatAlphabetLabel(name string) string {
+	parts := strings.Split(name, "_")
+	for i, p := range parts {
+		if len(p) > 0 {
+			parts[i] = strings.ToUpper(p[:1]) + p[1:]
+		}
+	}
+	return strings.Join(parts, " ")
+}
+
 func sendDigitalEmail(data OrderEmailData) error {
 	subject := "Tu pedido de LePrintCraft está listo 🎉"
+	primaryLabel := formatAlphabetLabel(data.PrimaryAlphabet)
+	keycapLabel := keycapLabels[data.KeycapMode]
+	if keycapLabel == "" {
+		keycapLabel = data.KeycapMode
+	}
+	var secondaryLine string
+	if data.SecondaryAlphabet != "" {
+		secondaryLine = fmt.Sprintf("\nAlfabeto secundario: %s", formatAlphabetLabel(data.SecondaryAlphabet))
+	}
 	body := fmt.Sprintf(
-		"Hola,\n\nGracias por tu compra. Aquí está tu diseño:\n\nAlfabeto principal: %s\nAlfabeto secundario: %s\nEstilo de tecla: %s\n\nDescarga tu PDF aquí: %s\n\nLePrintCraft",
-		data.PrimaryAlphabet, data.SecondaryAlphabet, data.KeycapMode, data.DownloadURL,
+		"Hola,\n\nGracias por tu compra. Aquí está tu diseño:\n\nAlfabeto principal: %s%s\nEstilo de tecla: %s\n\nDescarga tu PDF aquí: %s\n\nLePrintCraft",
+		primaryLabel, secondaryLine, keycapLabel, data.DownloadURL,
 	)
 	return dispatchEmail(data.CustomerEmail, subject, body)
 }
