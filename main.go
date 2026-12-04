@@ -66,6 +66,7 @@ func main() {
 	mux.HandleFunc("POST /api/v1/webhooks/lemonsqueezy", lemonSqueezyWebhook)
 	mux.HandleFunc("GET /api/v1/alphabets", getAlphabets)
 	mux.HandleFunc("GET /api/v1/keyboard-layouts/{alphabet}", getKeyboardLayout)
+	mux.HandleFunc("GET /api/v1/download/{token}", handleDownload)
 
 	fmt.Println("Servidor corriendo en http://localhost:8080")
 	http.ListenAndServe(":8080", corsMiddleware(mux))

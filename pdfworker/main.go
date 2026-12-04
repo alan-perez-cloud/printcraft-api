@@ -307,7 +307,6 @@ func processJob(ctx context.Context, conn *pgx.Conn, orderID int) error {
 	}
 
 	fileRef := outPath
-	downloadURL := outPath
 
 	if os.Getenv("ENV") == "production" {
 		s3Key := fmt.Sprintf("order_%d.pdf", orderID)
@@ -315,11 +314,6 @@ func processJob(ctx context.Context, conn *pgx.Conn, orderID int) error {
 			return fmt.Errorf("subiendo a s3: %w", err)
 		}
 		fileRef = s3Key
-
-		url, err := presignURL(ctx, os.Getenv("S3_BUCKET"), s3Key)
-		if err == nil {
-			downloadURL = url
-		}
 	}
 
 	_, err = conn.Exec(ctx,
@@ -330,10 +324,16 @@ func processJob(ctx context.Context, conn *pgx.Conn, orderID int) error {
 		return err
 	}
 
-	var customerEmail, fulfillmentType string
+	var customerEmail, fulfillmentType, downloadToken string
 	err = conn.QueryRow(ctx,
-		"SELECT customer_email, fulfillment_type FROM orders WHERE id=$1", orderID,
-	).Scan(&customerEmail, &fulfillmentType)
+		"SELECT customer_email, fulfillment_type, download_token::text FROM orders WHERE id=$1", orderID,
+	).Scan(&customerEmail, &fulfillmentType, &downloadToken)
+
+	apiBase := os.Getenv("API_BASE_URL")
+	if apiBase == "" {
+		apiBase = "http://localhost:8080"
+	}
+	downloadURL := apiBase + "/api/v1/download/" + downloadToken
 	if err == nil && fulfillmentType == "digital" && customerEmail != "" {
     secondaryAlphabet := ""
 		if cfg.SecondaryAlphabet != nil {
