@@ -339,10 +339,15 @@ func processJob(ctx context.Context, conn *pgx.Conn, orderID int) error {
 		if cfg.SecondaryAlphabet != nil {
 			secondaryAlphabet = *cfg.SecondaryAlphabet
 		}
+		secondaryColor := ""
+		if cfg.SecondaryColor != nil {
+			secondaryColor = *cfg.SecondaryColor
+		}
 		if emailErr := sendDigitalEmail(OrderEmailData{
 			CustomerEmail:     customerEmail,
 			PrimaryAlphabet:   cfg.PrimaryAlphabet,
 			SecondaryAlphabet: secondaryAlphabet,
+			SecondaryColor:    secondaryColor,
 			KeycapMode:        string(cfg.KeyMode),
 			DownloadURL:       downloadURL,
 		}); emailErr != nil {
