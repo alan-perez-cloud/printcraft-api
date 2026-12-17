@@ -1,0 +1,331 @@
+[
+ {
+  "key_code": "k0",
+  "base": "`",
+  "shift": "~",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k1",
+  "base": "1",
+  "shift": "!",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k2",
+  "base": "2",
+  "shift": "@",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k3",
+  "base": "3",
+  "shift": "#",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k4",
+  "base": "4",
+  "shift": "$",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k5",
+  "base": "5",
+  "shift": "%",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k6",
+  "base": "6",
+  "shift": "^",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k7",
+  "base": "7",
+  "shift": "&",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k8",
+  "base": "8",
+  "shift": "*",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k9",
+  "base": "9",
+  "shift": "(",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k10",
+  "base": "0",
+  "shift": ")",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k11",
+  "base": "-",
+  "shift": "_",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k12",
+  "base": "=",
+  "shift": "+",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k13",
+  "base": "ㅂ",
+  "shift": "ㅃ",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k14",
+  "base": "ㅈ",
+  "shift": "ㅉ",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k15",
+  "base": "ㄷ",
+  "shift": "ㄸ",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k16",
+  "base": "ㄱ",
+  "shift": "ㄲ",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k17",
+  "base": "ㅅ",
+  "shift": "ㅆ",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k18",
+  "base": "ㅛ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k19",
+  "base": "ㅕ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k20",
+  "base": "ㅑ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k21",
+  "base": "ㅐ",
+  "shift": "ㅒ",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k22",
+  "base": "ㅔ",
+  "shift": "ㅖ",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k23",
+  "base": "[",
+  "shift": "{",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k24",
+  "base": "]",
+  "shift": "}",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k25",
+  "base": "\\",
+  "shift": "|",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k26",
+  "base": "ㅁ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k27",
+  "base": "ㄴ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k28",
+  "base": "ㅇ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k29",
+  "base": "ㄹ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k30",
+  "base": "ㅎ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k31",
+  "base": "ㅗ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k32",
+  "base": "ㅓ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k33",
+  "base": "ㅏ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k34",
+  "base": "ㅣ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k35",
+  "base": ";",
+  "shift": ":",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k36",
+  "base": "'",
+  "shift": "\"",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k37",
+  "base": "ㅋ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k38",
+  "base": "ㅌ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k39",
+  "base": "ㅊ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k40",
+  "base": "ㅍ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k41",
+  "base": "ㅠ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k42",
+  "base": "ㅜ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k43",
+  "base": "ㅡ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k44",
+  "base": ",",
+  "shift": "<",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k45",
+  "base": ".",
+  "shift": ">",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k46",
+  "base": "/",
+  "shift": "?",
+  "altgr": null,
+  "altgr_shift": null
+ }
+]

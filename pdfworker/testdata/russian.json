@@ -1,0 +1,331 @@
+[
+ {
+  "key_code": "k0",
+  "base": "Ё",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k1",
+  "base": "1",
+  "shift": "!",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k2",
+  "base": "2",
+  "shift": "\"",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k3",
+  "base": "3",
+  "shift": "№",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k4",
+  "base": "4",
+  "shift": ";",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k5",
+  "base": "5",
+  "shift": "%",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k6",
+  "base": "6",
+  "shift": ":",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k7",
+  "base": "7",
+  "shift": "?",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k8",
+  "base": "8",
+  "shift": "*",
+  "altgr": "₽",
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k9",
+  "base": "9",
+  "shift": "(",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k10",
+  "base": "0",
+  "shift": ")",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k11",
+  "base": "-",
+  "shift": "_",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k12",
+  "base": "=",
+  "shift": "+",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k13",
+  "base": "Й",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k14",
+  "base": "Ц",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k15",
+  "base": "У",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k16",
+  "base": "К",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k17",
+  "base": "Е",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k18",
+  "base": "Н",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k19",
+  "base": "Г",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k20",
+  "base": "Ш",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k21",
+  "base": "Щ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k22",
+  "base": "З",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k23",
+  "base": "Х",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k24",
+  "base": "Ъ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k25",
+  "base": "\\",
+  "shift": "/",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k26",
+  "base": "Ф",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k27",
+  "base": "Ы",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k28",
+  "base": "В",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k29",
+  "base": "А",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k30",
+  "base": "П",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k31",
+  "base": "Р",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k32",
+  "base": "О",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k33",
+  "base": "Л",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k34",
+  "base": "Д",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k35",
+  "base": "Ж",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k36",
+  "base": "Э",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k37",
+  "base": "Я",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k38",
+  "base": "Ч",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k39",
+  "base": "С",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k40",
+  "base": "М",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k41",
+  "base": "И",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k42",
+  "base": "Т",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k43",
+  "base": "Ь",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k44",
+  "base": "Б",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k45",
+  "base": "Ю",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k46",
+  "base": ".",
+  "shift": ",",
+  "altgr": null,
+  "altgr_shift": null
+ }
+]

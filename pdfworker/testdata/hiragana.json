@@ -1,0 +1,331 @@
+[
+ {
+  "key_code": "k0",
+  "base": "",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k1",
+  "base": "ぬ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k2",
+  "base": "ふ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k3",
+  "base": "あ",
+  "shift": "ぁ",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k4",
+  "base": "う",
+  "shift": "ぅ",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k5",
+  "base": "え",
+  "shift": "ぇ",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k6",
+  "base": "お",
+  "shift": "ぉ",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k7",
+  "base": "や",
+  "shift": "ゃ",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k8",
+  "base": "ゆ",
+  "shift": "ゅ",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k9",
+  "base": "よ",
+  "shift": "ょ",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k10",
+  "base": "わ",
+  "shift": "を",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k11",
+  "base": "ほ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k12",
+  "base": "へ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k13",
+  "base": "た",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k14",
+  "base": "て",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k15",
+  "base": "い",
+  "shift": "ぃ",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k16",
+  "base": "す",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k17",
+  "base": "か",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k18",
+  "base": "ん",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k19",
+  "base": "な",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k20",
+  "base": "に",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k21",
+  "base": "ら",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k22",
+  "base": "せ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k23",
+  "base": "゛",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k24",
+  "base": "゜",
+  "shift": "「",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k25",
+  "base": "む",
+  "shift": "」",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k26",
+  "base": "ち",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k27",
+  "base": "と",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k28",
+  "base": "し",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k29",
+  "base": "は",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k30",
+  "base": "き",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k31",
+  "base": "く",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k32",
+  "base": "ま",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k33",
+  "base": "の",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k34",
+  "base": "り",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k35",
+  "base": "れ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k36",
+  "base": "け",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k37",
+  "base": "つ",
+  "shift": "っ",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k38",
+  "base": "さ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k39",
+  "base": "そ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k40",
+  "base": "ひ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k41",
+  "base": "こ",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k42",
+  "base": "み",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k43",
+  "base": "も",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k44",
+  "base": "ね",
+  "shift": "、",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k45",
+  "base": "る",
+  "shift": "。",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k46",
+  "base": "め",
+  "shift": "・",
+  "altgr": null,
+  "altgr_shift": null
+ }
+]

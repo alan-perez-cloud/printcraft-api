@@ -22,9 +22,9 @@ type OrderEmailData struct {
 }
 
 var keycapLabels = map[string]string{
-	"white": "Blanco",
-	"black": "Negro",
-	"gray":  "Plomo",
+	"white": "Light",
+	"black": "Dark",
+	"gray":  "Gray",
 }
 
 func formatAlphabetLabel(name string) string {
@@ -38,30 +38,30 @@ func formatAlphabetLabel(name string) string {
 }
 
 func sendDigitalEmail(data OrderEmailData) error {
-	subject := "Tu pedido de LePrintCraft está listo 🎉"
+	subject := "Your LePrintCraft order is ready 🎉"
 
-	primaryLabel := formatAlphabetLabel(data.PrimaryAlphabet)
+	primaryLabel := displayName(data.PrimaryAlphabet)
 	keycapLabel := keycapLabels[data.KeycapMode]
 	if keycapLabel == "" {
 		keycapLabel = data.KeycapMode
 	}
 	hasSecondary := data.SecondaryAlphabet != ""
-	teclado := "1 alfabeto"
+	teclado := "1 alphabet"
 	if hasSecondary {
-		teclado = "2 alfabetos"
+		teclado = "2 alphabets"
 	}
 	secondaryLabel := ""
 	if hasSecondary {
-		secondaryLabel = formatAlphabetLabel(data.SecondaryAlphabet)
+		secondaryLabel = displayName(data.SecondaryAlphabet)
 	}
 
 	// Plain text
 	var secondaryLineTxt string
 	if hasSecondary {
-		secondaryLineTxt = fmt.Sprintf("\nAlfabeto secundario: %s", secondaryLabel)
+		secondaryLineTxt = fmt.Sprintf("\nSecond alphabet: %s", secondaryLabel)
 	}
 	textBody := fmt.Sprintf(
-		"Hola,\n\nGracias por tu compra. Aquí está tu diseño:\n\nTeclado: %s\nAlfabeto principal: %s%s\nEstilo de tecla: %s\n\nDescarga tu PDF aquí: %s\n\nLePrintCraft",
+		"Hi,\n\nThanks for your order. Here is your design:\n\nKeyboard: %s\nMain alphabet: %s%s\nKey style: %s\n\nDownload your PDF: %s\n\nTip: print it on A4 sticker paper at 100%% (Actual size) and check the 50 mm bar.\n\nLePrintCraft",
 		teclado, primaryLabel, secondaryLineTxt, keycapLabel, data.DownloadURL,
 	)
 
@@ -74,32 +74,33 @@ func sendDigitalEmail(data OrderEmailData) error {
 		)
 		secondaryRowHTML = fmt.Sprintf(`
         <tr>
-          <td style="padding:5px 16px 5px 0;color:#666;font-size:0.82em;text-transform:uppercase;letter-spacing:0.05em;white-space:nowrap;">Alfabeto secundario</td>
+          <td style="padding:5px 16px 5px 0;color:#666;font-size:0.82em;text-transform:uppercase;letter-spacing:0.05em;white-space:nowrap;">Second alphabet</td>
           <td style="padding:5px 0;font-weight:600;">%s%s</td>
         </tr>`, swatch, secondaryLabel)
 	}
 	htmlBody := fmt.Sprintf(`<!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <body style="font-family:Arial,sans-serif;color:#2a2a2a;max-width:480px;margin:0 auto;padding:24px;">
-  <h2 style="margin-top:0;font-size:1.1em;">Tu pedido de LePrintCraft está listo 🎉</h2>
-  <p style="margin:0 0 16px;">Hola,<br><br>Gracias por tu compra. Aquí está tu diseño:</p>
+  <h2 style="margin-top:0;font-size:1.1em;">Your LePrintCraft order is ready 🎉</h2>
+  <p style="margin:0 0 16px;">Hi,<br><br>Thanks for your order. Here is your design:</p>
   <table style="border-collapse:collapse;margin:0 0 20px;">
     <tr>
-      <td style="padding:5px 16px 5px 0;color:#666;font-size:0.82em;text-transform:uppercase;letter-spacing:0.05em;white-space:nowrap;">Teclado</td>
+      <td style="padding:5px 16px 5px 0;color:#666;font-size:0.82em;text-transform:uppercase;letter-spacing:0.05em;white-space:nowrap;">Keyboard</td>
       <td style="padding:5px 0;font-weight:600;">%s</td>
     </tr>
     <tr>
-      <td style="padding:5px 16px 5px 0;color:#666;font-size:0.82em;text-transform:uppercase;letter-spacing:0.05em;white-space:nowrap;">Alfabeto principal</td>
+      <td style="padding:5px 16px 5px 0;color:#666;font-size:0.82em;text-transform:uppercase;letter-spacing:0.05em;white-space:nowrap;">Main alphabet</td>
       <td style="padding:5px 0;font-weight:600;">%s</td>
     </tr>%s
     <tr>
-      <td style="padding:5px 16px 5px 0;color:#666;font-size:0.82em;text-transform:uppercase;letter-spacing:0.05em;white-space:nowrap;">Estilo de tecla</td>
+      <td style="padding:5px 16px 5px 0;color:#666;font-size:0.82em;text-transform:uppercase;letter-spacing:0.05em;white-space:nowrap;">Key style</td>
       <td style="padding:5px 0;font-weight:600;">%s</td>
     </tr>
   </table>
   <p style="margin:0 0 24px;">
-    <a href="%s" style="background:#3a7d44;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.9em;">Descargar PDF</a>
+    <a href="%s" style="background:#3a7d44;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:700;font-size:0.9em;">Download PDF</a>
   </p>
+  <p style="color:#666;font-size:0.85em;margin:0 0 16px;">Tip: print it on A4 sticker paper at 100%% (Actual size) and check the 50 mm bar.</p>
   <p style="color:#888;font-size:0.8em;margin:0;">LePrintCraft</p>
 </body>
 </html>`, teclado, primaryLabel, secondaryRowHTML, keycapLabel, data.DownloadURL)
