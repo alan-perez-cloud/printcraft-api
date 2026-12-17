@@ -9,7 +9,7 @@ name: Deploy PDF worker
 on:
   push:
     branches: [main]
-    paths: ["pdfworker/**", ".github/workflows/deploy-worker.yml"]
+    paths: ["pdfworker/**"]
   workflow_dispatch:
 
 concurrency:
