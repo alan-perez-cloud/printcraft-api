@@ -2,9 +2,9 @@ package main
 
 import "fmt"
 
-// ColorSet: colores para una tecla según su key_mode.
-// Bg = fondo, FgPrimary = carácter principal, FgCorner = shift+altgr
-// (unificados), FgSecondary = color por defecto del alfabeto secundario
+// ColorSet: colores para una tecla según su key_mode (iguales a los del personalizador web).
+// Bg = fondo, FgPrimary = carácter principal, FgCorner = shift+altgr del principal
+// (el mismo color, más suave), FgSecondary = color por defecto del alfabeto secundario
 // (se usa solo si el diseño no trae su propio secondary_color).
 type ColorSet struct {
 	Bg          string
@@ -14,9 +14,9 @@ type ColorSet struct {
 }
 
 var keyModePalette = map[string]ColorSet{
-	"black": {Bg: "#1f1f1f", FgPrimary: "#f0f0f0", FgCorner: "#999999", FgSecondary: "#e0995e"},
-	"white": {Bg: "#fdfcf9", FgPrimary: "#1d1d1f", FgCorner: "#999999", FgSecondary: "#2f6fed"},
-	"gray":  {Bg: "#d6d6d8", FgPrimary: "#2a2a2a", FgCorner: "#6b6b6b", FgSecondary: "#2f9e44"},
+	"white": {Bg: "#ffffff", FgPrimary: "#202b1d", FgCorner: "#5c6658", FgSecondary: "#C4166C"},
+	"black": {Bg: "#2c2b26", FgPrimary: "#eef1ea", FgCorner: "#b8bab3", FgSecondary: "#FF7AB4"},
+	"gray":  {Bg: "#77736A", FgPrimary: "#ffffff", FgCorner: "#dddcd9", FgSecondary: "#FFE066"},
 }
 
 func paletteForKeyMode(mode string) (ColorSet, error) {

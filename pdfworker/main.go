@@ -13,7 +13,6 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/redis/go-redis/v9"
 	"github.com/tdewolff/canvas"
-	"github.com/tdewolff/canvas/renderers/pdf"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
@@ -82,6 +81,7 @@ type Design struct {
 	Keys              []Key
 	PrimaryAlphabet   string
 	SecondaryAlphabet string
+	KeyMode           string
 }
 
 func buildDesign(ctx context.Context, conn *pgx.Conn, cfg *DesignConfig) (*Design, error) {
@@ -156,80 +156,12 @@ func buildDesign(ctx context.Context, conn *pgx.Conn, cfg *DesignConfig) (*Desig
 		Keys:              keys,
 		PrimaryAlphabet:   cfg.PrimaryAlphabet,
 		SecondaryAlphabet: secondaryAlphabet,
+		KeyMode:           cfg.KeyMode,
 	}, nil
 }
 
 func hexColor(hex string) color.RGBA {
 	return canvas.Hex(hex)
-}
-
-func renderDesign(d *Design, outPath string) error {
-	c := canvas.New(d.SheetWidth, d.SheetHeight)
-	ctx := canvas.NewContext(c)
-
-	primaryFamily := canvas.NewFontFamily("primary")
-	if err := primaryFamily.LoadFontFile(fontPathFor(d.PrimaryAlphabet), canvas.FontRegular); err != nil {
-		return fmt.Errorf("loading primary font (%s): %w", d.PrimaryAlphabet, err)
-	}
-
-	var secondaryFamily *canvas.FontFamily
-	if d.SecondaryAlphabet != "" {
-		secondaryFamily = canvas.NewFontFamily("secondary")
-		if err := secondaryFamily.LoadFontFile(fontPathFor(d.SecondaryAlphabet), canvas.FontRegular); err != nil {
-			return fmt.Errorf("loading secondary font (%s): %w", d.SecondaryAlphabet, err)
-		}
-	}
-
-	for _, k := range d.Keys {
-		ctx.SetFillColor(hexColor(k.Bg))
-		rect := canvas.Rectangle(k.Width, k.Height)
-		posY := d.SheetHeight - k.Y - k.Height
-		ctx.DrawPath(k.X, posY, rect)
-
-		faceBase := primaryFamily.Face(9.0, hexColor(k.FgPrimary), canvas.FontRegular, canvas.FontNormal)
-		baseText := canvas.NewTextLine(faceBase, k.Base, canvas.Center)
-		ctx.DrawText(k.X+k.Width/2, posY+k.Height/2-3, baseText)
-
-		if k.Shift != "" {
-			faceShift := primaryFamily.Face(4.5, hexColor(k.FgCorner), canvas.FontRegular, canvas.FontNormal)
-			shiftText := canvas.NewTextLine(faceShift, k.Shift, canvas.Left)
-			ctx.DrawText(k.X+1.5, posY+k.Height-3.5, shiftText)
-		}
-
-		if k.SecondaryShift != "" && secondaryFamily != nil {
-			faceSecShift := secondaryFamily.Face(4.5, hexColor(k.FgSecondary), canvas.FontRegular, canvas.FontNormal)
-			secShiftText := canvas.NewTextLine(faceSecShift, k.SecondaryShift, canvas.Left)
-			ctx.DrawText(k.X+6, posY+k.Height-3.5, secShiftText)
-		}
-
-		if k.AltGr != "" {
-			faceAltGr := primaryFamily.Face(4.5, hexColor(k.FgCorner), canvas.FontRegular, canvas.FontNormal)
-			altGrText := canvas.NewTextLine(faceAltGr, k.AltGr, canvas.Right)
-			ctx.DrawText(k.X+k.Width-5.5, posY+2, altGrText)
-		}
-
-		if k.SecondaryAltGr != "" && secondaryFamily != nil {
-			faceSecAltGr := secondaryFamily.Face(4.5, hexColor(k.FgSecondary), canvas.FontRegular, canvas.FontNormal)
-			secAltGrText := canvas.NewTextLine(faceSecAltGr, k.SecondaryAltGr, canvas.Right)
-			ctx.DrawText(k.X+k.Width-1.5, posY+2, secAltGrText)
-		}
-
-		if k.SecondaryChar != "" && secondaryFamily != nil {
-			faceSecondary := secondaryFamily.Face(6.5, hexColor(k.FgSecondary), canvas.FontRegular, canvas.FontBold)
-			secondaryText := canvas.NewTextLine(faceSecondary, k.SecondaryChar, canvas.Right)
-			ctx.DrawText(k.X+k.Width-2, posY+k.Height-4, secondaryText)
-		}
-	}
-
-	f, err := os.Create(outPath)
-	if err != nil {
-		return fmt.Errorf("creating output file: %w", err)
-	}
-	defer f.Close()
-
-	pdfRenderer := pdf.New(f, c.W, c.H, nil)
-	c.RenderTo(pdfRenderer)
-	return pdfRenderer.Close()
 }
 
 func main() {
@@ -302,7 +234,7 @@ func processJob(ctx context.Context, conn *pgx.Conn, orderID int) error {
 	}
 
 	outPath := fmt.Sprintf("output/order_%d.pdf", orderID)
-	if err := renderDesign(design, outPath); err != nil {
+	if err := renderSheet(design, outPath); err != nil {
 		return fmt.Errorf("renderizando PDF: %w", err)
 	}
 

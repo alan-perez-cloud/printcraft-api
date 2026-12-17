@@ -1,0 +1,331 @@
+[
+ {
+  "key_code": "k0",
+  "base": "^",
+  "shift": "°",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k1",
+  "base": "1",
+  "shift": "!",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k2",
+  "base": "2",
+  "shift": "\"",
+  "altgr": "²",
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k3",
+  "base": "3",
+  "shift": "§",
+  "altgr": "³",
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k4",
+  "base": "4",
+  "shift": "$",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k5",
+  "base": "5",
+  "shift": "%",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k6",
+  "base": "6",
+  "shift": "&",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k7",
+  "base": "7",
+  "shift": "/",
+  "altgr": "{",
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k8",
+  "base": "8",
+  "shift": "(",
+  "altgr": "[",
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k9",
+  "base": "9",
+  "shift": ")",
+  "altgr": "]",
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k10",
+  "base": "0",
+  "shift": "=",
+  "altgr": "}",
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k11",
+  "base": "ß",
+  "shift": "?",
+  "altgr": "\\",
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k12",
+  "base": "´",
+  "shift": "`",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k13",
+  "base": "Q",
+  "shift": null,
+  "altgr": "@",
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k14",
+  "base": "W",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k15",
+  "base": "E",
+  "shift": null,
+  "altgr": "€",
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k16",
+  "base": "R",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k17",
+  "base": "T",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k18",
+  "base": "Z",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k19",
+  "base": "U",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k20",
+  "base": "I",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k21",
+  "base": "O",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k22",
+  "base": "P",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k23",
+  "base": "Ü",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k24",
+  "base": "+",
+  "shift": "*",
+  "altgr": "~",
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k25",
+  "base": "#",
+  "shift": "'",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k26",
+  "base": "A",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k27",
+  "base": "S",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k28",
+  "base": "D",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k29",
+  "base": "F",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k30",
+  "base": "G",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k31",
+  "base": "H",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k32",
+  "base": "J",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k33",
+  "base": "K",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k34",
+  "base": "L",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k35",
+  "base": "Ö",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k36",
+  "base": "Ä",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k37",
+  "base": "Y",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k38",
+  "base": "X",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k39",
+  "base": "C",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k40",
+  "base": "V",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k41",
+  "base": "B",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k42",
+  "base": "N",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k43",
+  "base": "M",
+  "shift": null,
+  "altgr": "µ",
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k44",
+  "base": ",",
+  "shift": ";",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k45",
+  "base": ".",
+  "shift": ":",
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k46",
+  "base": "-",
+  "shift": "_",
+  "altgr": null,
+  "altgr_shift": null
+ }
+]

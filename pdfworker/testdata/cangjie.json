@@ -1,0 +1,331 @@
+[
+ {
+  "key_code": "k0",
+  "base": "`",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k1",
+  "base": "1",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k2",
+  "base": "2",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k3",
+  "base": "3",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k4",
+  "base": "4",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k5",
+  "base": "5",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k6",
+  "base": "6",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k7",
+  "base": "7",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k8",
+  "base": "8",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k9",
+  "base": "9",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k10",
+  "base": "0",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k11",
+  "base": "-",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k12",
+  "base": "=",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k13",
+  "base": "手",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k14",
+  "base": "田",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k15",
+  "base": "水",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k16",
+  "base": "口",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k17",
+  "base": "廿",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k18",
+  "base": "卜",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k19",
+  "base": "山",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k20",
+  "base": "戈",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k21",
+  "base": "人",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k22",
+  "base": "心",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k23",
+  "base": "[",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k24",
+  "base": "]",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k25",
+  "base": "\\",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k26",
+  "base": "日",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k27",
+  "base": "尸",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k28",
+  "base": "木",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k29",
+  "base": "火",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k30",
+  "base": "土",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k31",
+  "base": "竹",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k32",
+  "base": "十",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k33",
+  "base": "大",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k34",
+  "base": "中",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k35",
+  "base": ";",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k36",
+  "base": "'",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k37",
+  "base": "重",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k38",
+  "base": "難",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k39",
+  "base": "金",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k40",
+  "base": "女",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k41",
+  "base": "月",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k42",
+  "base": "弓",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k43",
+  "base": "一",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k44",
+  "base": ",",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k45",
+  "base": ".",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ },
+ {
+  "key_code": "k46",
+  "base": "/",
+  "shift": null,
+  "altgr": null,
+  "altgr_shift": null
+ }
+]
