@@ -27,7 +27,7 @@ const (
 var keyboardRows = [][2]int{{0, 13}, {13, 26}, {26, 37}, {37, 47}}
 
 type sheetFonts struct {
-	primary, secondary *canvas.FontFamily
+	primary, secondary  *canvas.FontFamily
 	syne, inter, interB *canvas.FontFamily
 }
 
@@ -153,7 +153,9 @@ func renderSheet(d *Design, outPath string) error {
 }
 
 func drawHeader(ctx *canvas.Context, f *sheetFonts, d *Design) float64 {
-	text(ctx, face(f.syne, 6.2, inkColor), "LePrintCraft", margin, margin+5, canvas.Left)
+	w := text(ctx, face(f.syne, 6.2, inkColor), "LePrintCraft", margin, margin+5, canvas.Left)
+	// La tienda es leprintcraft.com: la dirección va junto al nombre.
+	text(ctx, face(f.interB, 3.0, brandGrn), "leprintcraft.com", margin+w+3, margin+5, canvas.Left)
 	combo := displayName(d.PrimaryAlphabet)
 	if d.SecondaryAlphabet != "" {
 		combo += " + " + displayName(d.SecondaryAlphabet)
@@ -268,7 +270,7 @@ func drawBonus(ctx *canvas.Context, f *sheetFonts, d *Design, y float64) float64
 		fc := face(p.fam, 3.4, k.FgPrimary)
 		px += text(ctx, fc, p.s, px, y+keySize/2+capHeight(fc)/2, canvas.Left) + gap
 	}
-	text(ctx, face(f.syne, 1.9, k.FgCorner), "LePrintCraft", margin+spaceW-2.4, y+keySize-1.8, canvas.Right)
+	text(ctx, face(f.interB, 2.0, k.FgCorner), "leprintcraft.com", margin+spaceW-2.4, y+keySize-1.8, canvas.Right)
 
 	// Tecla L·P·C (favicon) como sticker de marca.
 	logoX, logoS := margin+spaceW+8, 28.0
