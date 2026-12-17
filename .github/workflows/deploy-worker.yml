@@ -1,0 +1,68 @@
+# Despliega el worker del PDF en la EC2 cada vez que cambia pdfworker/ en main.
+# También se puede lanzar a mano: Actions → Deploy PDF worker → Run workflow.
+#
+# Secretos del repo (Settings → Secrets and variables → Actions):
+#   EC2_SSH_KEY  contenido completo de misElfas.pem
+#   EC2_HOST     18.188.117.43
+name: Deploy PDF worker
+
+on:
+  push:
+    branches: [main]
+    paths: ["pdfworker/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pdfworker
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: pdfworker/go.mod
+          cache-dependency-path: pdfworker/go.sum
+
+      - name: Test
+        run: go vet ./... && go test ./...
+
+      - name: Build (Linux amd64)
+        run: GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o pdfworker.new .
+
+      - name: SSH key
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
+          chmod 600 ~/.ssh/ec2.pem
+
+      - name: Upload
+        run: scp -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=accept-new pdfworker.new "ec2-user@${{ secrets.EC2_HOST }}:~/printcraft-api/pdfworker/pdfworker.new"
+
+      - name: Swap and restart (rollback if it does not start)
+        run: |
+          ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=accept-new "ec2-user@${{ secrets.EC2_HOST }}" 'bash -s' <<'EOF'
+          set -u
+          cd ~/printcraft-api/pdfworker
+          start() { setsid nohup env ENV=production ./pdfworker > worker.log 2>&1 < /dev/null & }
+          [ -f pdfworker ] && cp pdfworker pdfworker.prev
+          pkill -x pdfworker; sleep 1
+          chmod +x pdfworker.new && mv pdfworker.new pdfworker
+          start; sleep 5
+          if pgrep -x pdfworker >/dev/null && grep -q "Worker escuchando" worker.log; then
+            echo "OK: worker nuevo corriendo"; tail -2 worker.log
+          else
+            echo "FALLÓ: vuelvo al worker anterior"; tail -20 worker.log
+            pkill -x pdfworker; sleep 1
+            cp pdfworker.prev pdfworker && start; sleep 3; tail -2 worker.log
+            exit 1
+          fi
+          EOF
