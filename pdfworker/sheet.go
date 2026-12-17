@@ -136,6 +136,7 @@ func renderSheet(d *Design, outPath string) error {
 	ctx := canvas.NewContext(c)
 	fillRect(ctx, 0, 0, pageW, pageH, 0, "#ffffff")
 
+	siteLinks = nil
 	y := drawHeader(ctx, fonts, d)
 	y = drawKeyBlock(ctx, fonts, d, y)
 	y = drawBonus(ctx, fonts, d, y+10)
@@ -149,13 +150,19 @@ func renderSheet(d *Design, outPath string) error {
 	defer f.Close()
 	r := pdf.New(f, c.W, c.H, nil)
 	c.RenderTo(r)
+	// Enlaces invisibles (sin borde ni color) sobre cada "leprintcraft.com".
+	for _, rect := range siteLinks {
+		r.AddLink(siteURL, rect)
+	}
 	return r.Close()
 }
 
 func drawHeader(ctx *canvas.Context, f *sheetFonts, d *Design) float64 {
 	w := text(ctx, face(f.syne, 6.2, inkColor), "LePrintCraft", margin, margin+5, canvas.Left)
 	// La tienda es leprintcraft.com: la dirección va junto al nombre.
-	text(ctx, face(f.interB, 3.0, brandGrn), "leprintcraft.com", margin+w+3, margin+5, canvas.Left)
+	url := face(f.interB, 3.0, brandGrn)
+	uw := text(ctx, url, "leprintcraft.com", margin+w+3, margin+5, canvas.Left)
+	siteLinks = append(siteLinks, linkRect(margin+w+3, margin+5, uw, url))
 	combo := displayName(d.PrimaryAlphabet)
 	if d.SecondaryAlphabet != "" {
 		combo += " + " + displayName(d.SecondaryAlphabet)
@@ -352,7 +359,9 @@ func drawSteps(ctx *canvas.Context, f *sheetFonts, y float64) {
 
 func drawFooter(ctx *canvas.Context, f *sheetFonts) {
 	y := pageH - margin - 2
-	text(ctx, face(f.inter, 2.4, mutedCol), "leprintcraft.com", margin, y, canvas.Left)
+	site := face(f.inter, 2.4, mutedCol)
+	sw := text(ctx, site, "leprintcraft.com", margin, y, canvas.Left)
+	siteLinks = append(siteLinks, linkRect(margin, y, sw, site))
 
 	// Marca madre, pequeña: "Drio" claro + "Cloud" ámbar sobre azul marino.
 	drio, cloud := face(f.inter, 2.2, "#DCE3F7"), face(f.inter, 2.2, "#F5B83D")
@@ -362,4 +371,15 @@ func drawFooter(ctx *canvas.Context, f *sheetFonts) {
 	tx := x + 1.6
 	tx += text(ctx, drio, "Drio", tx, y, canvas.Left) + 0.6
 	text(ctx, cloud, "Cloud", tx, y, canvas.Left)
+}
+
+const siteURL = "https://leprintcraft.com"
+
+// siteLinks: zonas clicables de la hoja que se está generando.
+var siteLinks []canvas.Rect
+
+// linkRect: rectángulo que cubre un texto dibujado con su línea base en y (mm desde arriba).
+func linkRect(x, baseline, w float64, fc *canvas.FontFace) canvas.Rect {
+	m := fc.Metrics()
+	return canvas.Rect{X0: x - 0.5, Y0: top(baseline + m.Descent + 0.5), X1: x + w + 0.5, Y1: top(baseline - m.Ascent - 0.3)}
 }
