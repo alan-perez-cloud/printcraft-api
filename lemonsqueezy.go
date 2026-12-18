@@ -2,7 +2,6 @@ package main
 
 import (
 	"bytes"
-	"context"
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
@@ -14,7 +13,7 @@ import (
 	"strconv"
 )
 
-func CreateCheckout(orderID int, product string, amount float64, guestToken string) (string, error) {
+func createLemonCheckout(orderID int, product string) (string, error) {
 	variantID := os.Getenv("LEMONSQUEEZY_VARIANT_PDF")
 	if product == "print" {
 		variantID = os.Getenv("LEMONSQUEEZY_VARIANT_PRINT")
@@ -118,78 +117,15 @@ func lemonSqueezyWebhook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ctx := context.Background()
-	tx, err := db.Begin(ctx)
-	if err != nil {
+	if err := markOrderPaid(orderID, paidOrder{
+		Email:      event.Data.Attributes.UserEmail,
+		TestMode:   event.Data.Attributes.TestMode,
+		ReceiptURL: event.Data.Attributes.Urls.Receipt,
+		Total:      event.Data.Attributes.Total,
+		Currency:   event.Data.Attributes.Currency,
+	}); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	defer tx.Rollback(ctx)
-
-		var designID int
-	var fulfillmentType string
-	err = tx.QueryRow(ctx,
-		`UPDATE orders 
-		 SET status='paid', customer_email=$2, test_mode=$3, receipt_url=$4, ls_total=$5, ls_currency=$6
-		 WHERE id=$1 RETURNING design_id, fulfillment_type`,
-		orderID,
-		event.Data.Attributes.UserEmail,
-		event.Data.Attributes.TestMode,
-		event.Data.Attributes.Urls.Receipt,
-		event.Data.Attributes.Total,
-		event.Data.Attributes.Currency,
-	).Scan(&designID, &fulfillmentType)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-	var config json.RawMessage
-	tx.QueryRow(ctx, "SELECT config FROM designs WHERE id=$1", designID).Scan(&config)
-
-	_, err = tx.Exec(ctx,
-		"INSERT INTO pdf_jobs (order_id, status, config) VALUES ($1, 'pending', $2)",
-		orderID, config,
-	)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-	if err := tx.Commit(ctx); err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-		var emailCfg struct {
-		PrimaryAlphabet   string  `json:"primary_alphabet"`
-		SecondaryAlphabet *string `json:"secondary_alphabet"`
-		KeycapMode        string  `json:"keycap_mode"`
-	}
-	json.Unmarshal(config, &emailCfg)
-	secondary := ""
-	if emailCfg.SecondaryAlphabet != nil {
-		secondary = *emailCfg.SecondaryAlphabet
-	}
-
-	emailData := OrderEmailData{
-		CustomerEmail:     event.Data.Attributes.UserEmail,
-		OrderID:           orderID,
-		FulfillmentType:   fulfillmentType,
-		PrimaryAlphabet:   emailCfg.PrimaryAlphabet,
-		SecondaryAlphabet: secondary,
-		KeycapMode:        emailCfg.KeycapMode,
-	}
-
-		if fulfillmentType == "print" {
-		if err := sendCustomerEmail(emailData); err != nil {
-			fmt.Printf("Error enviando email cliente (order %d): %v\n", orderID, err)
-		}
-	}
-	if err := sendAdminNotification(emailData, event.Data.Attributes.Total, event.Data.Attributes.Currency); err != nil {
-		fmt.Printf("Error enviando email admin (order %d): %v\n", orderID, err)
-	}
-
-	rdb.LPush(ctx, "pdf_jobs_queue", orderID)
 	w.WriteHeader(http.StatusOK)
 }

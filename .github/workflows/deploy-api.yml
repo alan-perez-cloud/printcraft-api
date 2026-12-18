@@ -1,0 +1,60 @@
+# Despliega la API en la EC2 cada vez que cambia el código Go de la raíz en main.
+# También se puede lanzar a mano: Actions → Deploy API → Run workflow.
+# Usa los mismos secretos que el worker: EC2_SSH_KEY y EC2_HOST.
+name: Deploy API
+
+on:
+  push:
+    branches: [main]
+    paths: ["*.go", "go.mod", "go.sum"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+
+      - name: Test
+        run: go vet . && go test .
+
+      - name: Build (Linux amd64)
+        run: GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o printcraft-api.new .
+
+      - name: SSH key
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
+          chmod 600 ~/.ssh/ec2.pem
+
+      - name: Upload
+        run: scp -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=accept-new printcraft-api.new "ec2-user@${{ secrets.EC2_HOST }}:~/printcraft-api/printcraft-api.new"
+
+      - name: Swap and restart (rollback if it does not answer)
+        run: |
+          ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=accept-new "ec2-user@${{ secrets.EC2_HOST }}" 'bash -s' <<'EOF'
+          set -u
+          cd ~/printcraft-api
+          cp printcraft-api printcraft-api.prev
+          chmod +x printcraft-api.new && mv printcraft-api.new printcraft-api
+          sudo systemctl restart printcraft-api; sleep 4
+          if curl -sf -o /dev/null http://localhost:8080/api/v1/alphabets; then
+            echo "OK: API nueva respondiendo"
+          else
+            echo "FALLÓ: vuelvo a la API anterior"
+            sudo journalctl -u printcraft-api -n 20 --no-pager
+            cp printcraft-api.prev printcraft-api && sudo systemctl restart printcraft-api
+            exit 1
+          fi
+          EOF
