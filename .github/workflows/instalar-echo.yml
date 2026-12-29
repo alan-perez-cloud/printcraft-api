@@ -19,9 +19,27 @@ jobs:
       - name: Código de Echo
         run: |
           git clone -q -b instalar-junto-a-printcraft https://github.com/alan-perez-cloud/echo-mailer.git echo
-          git -C echo checkout -q fb11cfe20bbf0674b8f13ef4a23872e084cad01a
+          git -C echo checkout -q 7f6ac6ac3d5034ca8e0c6826f7e7aa8303d66136
+      - name: Versión del servidor
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          umask 077; mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
+          V=$(ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 "ec2-user@$EC2_HOST" "rpm -q --qf '%{VERSION}' system-release")
+          [[ $V =~ ^2023[0-9.]+$ ]]
+          echo "IMAGEN=amazonlinux:$V" >> "$GITHUB_ENV"
       - name: Compilar la extensión del correo
-        run: docker run --rm -v "$PWD/echo":/obra amazonlinux:2023 bash /obra/despliegue/compilar-imap.sh
+        run: docker run --rm -v "$PWD/echo":/obra $IMAGEN bash /obra/despliegue/compilar-imap.sh
+      - name: Probar antes en una copia con la misma versión
+        run: |
+          sed -n "/<<'FIN'/,/^ *FIN$/p" echo/.github/workflows/probar-instalador.yml | sed '1d;$d' | sed "s/^ *//; s/^FROM .*/FROM $IMAGEN/" > Dockerfile
+          docker build -q -t servidor - < Dockerfile
+          docker run -d --name servidor --privileged --cgroupns=private --memory 2g -v "$PWD/echo":/obra:ro servidor
+          sleep 5
+          docker exec servidor bash /obra/despliegue/probar.sh instalar-junto-a-printcraft
+          docker rm -f servidor
       - name: Instalar
         env:
           EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
