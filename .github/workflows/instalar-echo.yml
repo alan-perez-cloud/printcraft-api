@@ -29,7 +29,10 @@ jobs:
           printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
           V=$(ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 "ec2-user@$EC2_HOST" "rpm -q --qf '%{VERSION}' system-release")
           [[ $V =~ ^2023[0-9.]+$ ]]
-          echo "IMAGEN=amazonlinux:$V" >> "$GITHUB_ENV"
+          for i in "$V.0" "$V.1" "$V.2"; do
+            docker pull -q "amazonlinux:$i" && { echo "IMAGEN=amazonlinux:$i" >> "$GITHUB_ENV"; exit 0; }
+          done
+          echo "No hay una copia de $V"; exit 1
       - name: Compilar la extensión del correo
         run: docker run --rm -v "$PWD/echo":/obra $IMAGEN bash /obra/despliegue/compilar-imap.sh
       - name: Probar antes en una copia con la misma versión
