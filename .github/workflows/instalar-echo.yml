@@ -1,0 +1,66 @@
+# Instala la API de Echo Mailer en la EC2, aparte de PrintCraft. El resultado sale cifrado: estos registros son públicos.
+name: Instalar Echo
+
+on:
+  push:
+    branches: [revisar-servidor]
+
+permissions: {}
+
+concurrency:
+  group: instalar-echo
+  cancel-in-progress: false
+
+jobs:
+  instalar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Código de Echo
+        run: |
+          git clone -q -b instalar-junto-a-printcraft https://github.com/alan-perez-cloud/echo-mailer.git echo
+          git -C echo checkout -q fb11cfe20bbf0674b8f13ef4a23872e084cad01a
+      - name: Compilar la extensión del correo
+        run: docker run --rm -v "$PWD/echo":/obra amazonlinux:2023 bash /obra/despliegue/compilar-imap.sh
+      - name: Instalar
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          umask 077; mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
+          cat > pub.pem <<'FIN_LLAVE'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA3t6O4AQkxpfMik7UVDql
+          BuHzZtOaJSR7qGy+DX2gDF2UHCfiEOlVqx27I6hn4mjbb45/WzQCTziDVlItsrcD
+          T4RGFasMTbzo4WHEUbiqawPWVdtDOovsZSYIMAgcGaWknEmDUlXIxtN5cv+QerHR
+          AuHfyxXlo3fAbFeUIZosdJF44B67yOEGOYQfo1boUl+xXz8frRYltANMhq4+EJld
+          zj2H5t593TX2OFu9yVB2dqSss8O7geLIPNUQadHdXVNycIat6NddxtiQmNOqDAYw
+          PZH8DXd4KSnzfDt4cc6v+b5GAyMjaWHjgL13mAdSYniLoETkyIu+ZNpxnVtVyL8Y
+          ayaPY6IbWpFXTTvvE7W1JvACtRGWdDLV3RqDDSRQ0u1n9h3lI5ed2h9g7xxCwgYc
+          X7zm+J1fMf1Ri7x0rhKFwgBcb4JC4MAlZ7zmMILyMf7+sJ7CmllHDdRoByDXe6Yi
+          QCkc73q0UsXiE5GoBMTLTAowFm+cctjBxbpQKYxJwtrnAgMBAAE=
+          -----END PUBLIC KEY-----
+          FIN_LLAVE
+          D=echo.leprintcraft.com
+          en() { ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=20 "ec2-user@$EC2_HOST" "$@"; }
+          pasos() {
+            local a b
+            a=$(getent ahostsv4 $D | awk 'NR==1{print $1}'); b=$(getent ahostsv4 api.leprintcraft.com | awk 'NR==1{print $1}')
+            echo "DNS: $D=$a api=$b"
+            [ -n "$a" ] && [ "$a" = "$b" ] || { echo "ALTO: el DNS todavía no apunta al servidor"; return 1; }
+            en 'cat > /tmp/imap.so' < echo/imap.so && en 'cat > /tmp/instalar-echo.sh' < echo/despliegue/instalar.sh || return 1
+            en "sudo IMAP_SO=/tmp/imap.so bash /tmp/instalar-echo.sh $D https://drio-cloud.netlify.app instalar-junto-a-printcraft"; echo "SALIDA DEL INSTALADOR: $?"
+            en 'rm -f /tmp/imap.so /tmp/instalar-echo.sh; df -h / | tail -1; free -m; swapon --show; systemctl is-active printcraft-api caddy postgresql redis6 mariadb echo-php echo-envio.timer; pgrep -c pdfworker; echo "echo.slice $(($(systemctl show echo.slice -p MemoryCurrent --value)/1048576)) MB"; php -v | head -1; sudo journalctl -u caddy --since "-4 min" --no-pager -q | grep -iE "echo\.leprint|error" | tail -8 | cut -c1-400'
+            for i in $(seq 1 12); do c=$(curl -s -o /dev/null -m 10 -w '%{http_code}' https://$D/api/auth/login.php); [ "$c" = 200 ] && break; sleep 5; done
+            echo "Echo login: $c"; curl -s -m 10 https://$D/api/auth/login.php; echo
+            for u in bandeja/.env enviador/cuentas.php config/conexion.php; do echo "$u $(curl -s -o /dev/null -m 10 -w '%{http_code}' https://$D/api/$u)"; done
+            echo "por Netlify: $(curl -s -m 15 https://drio-cloud.netlify.app/api/auth/login.php | head -c 200)"
+            echo "panel: $(curl -s -o /dev/null -m 15 -w '%{http_code}' https://drio-cloud.netlify.app/)"
+            for u in https://api.leprintcraft.com/api/v1/alphabets https://leprintcraft.com/ https://www.leprintcraft.com/; do echo "$u $(curl -sL -o /dev/null -m 15 -w '%{http_code} %{time_total}' $u)"; done
+          }
+          pasos > salida.txt 2>&1 || true
+          openssl rand -hex 32 > clave
+          openssl enc -aes-256-cbc -pbkdf2 -pass file:clave -in salida.txt -out salida.enc
+          echo "CLAVE=$(openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in clave | base64 -w0)"
+          echo "DATOS=$(base64 -w0 salida.enc)"
