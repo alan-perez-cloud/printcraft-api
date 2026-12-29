@@ -1,0 +1,47 @@
+# Mira el espacio y la memoria de la EC2. Solo lectura: no instala, no cambia ni reinicia nada.
+# El resultado sale cifrado porque los registros de este repo son públicos.
+name: Revisar servidor
+
+on:
+  push:
+    branches: [revisar-servidor]
+
+permissions: {}
+
+jobs:
+  mirar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Mirar
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          umask 077; mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
+          cat > pub.pem <<'FIN_LLAVE'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAvayrKQCsSA9J8U+n4Be+
+          twyO/Y5nyJYCIU/dBuKHWYXgfotLoX3QNsdwQVj5J2Z0/PqxafMnPJIQH9Z3z8kV
+          rPtXa8epHN88q07jQRYinWAFR/REXA6ngMRY+vfbMcoiG4daynzQw7HyjJbrOZyD
+          7evEOFBWNudifa8Ab3NjZGdUYk2SY8UKPVFo2/dPv9v89AK8m7m5Y2+Tb1+EmywW
+          p+qoaquxlL67ySHZc3a5vQEmtBQN2m/WfAlalSISIqCd3i2N2IO+ASrGSu39VuAa
+          +ErajuQ4WEJtJrzqQbDUl5qYSqayIBYVmB9BTImtjnqso4+lQmtffL2HGitSeFCP
+          w8sXt5C4mXhY504JoAqwdVFBR795QT/j5Y+cbl9koxi9BVyyKFoKYDKbJVNj/llP
+          /5iTzJWW+BAu6282/ACPlrdKRf2V7gC5AZGmHYidtEUUouP9K09ii5mRZvtCJwXL
+          6MG4DnKxaL9lM0eOLHSOhJtKIdjkQOtPnCci+SBxUFt9AgMBAAE=
+          -----END PUBLIC KEY-----
+          FIN_LLAVE
+          cat > mirar.sh <<'FIN_MIRAR'
+          s(){ echo "## $1"; }
+          s php; php -v | head -1; php -m | tr '\n' ' '; echo; rpm -qa | grep -iE '^php|mariadb|composer|httpd|caddy|cronie|^git-|unzip|uw-imap|libc-client' ; ls /etc/php.d | tr '\n' ' '
+          s caddy; caddy version; systemctl cat caddy | grep -E 'ExecStart|User|Reload'; ls -la /etc/caddy; sudo sed -E 's/(token|key|secret|password|basic_?auth).*/\1 ***/I' /etc/caddy/Caddyfile
+          s otros; getenforce; timedatectl | grep zone; ls -d /var/www/* 2>/dev/null; id apache www-data 2>&1; sudo swapon --show; systemctl is-enabled crond 2>&1; df -h / | tail -1; free -m | sed -n 2p
+          s salud; curl -s -o /dev/null -w 'api %{http_code}\n' http://localhost:8080/api/v1/alphabets
+          FIN_MIRAR
+          ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 "ec2-user@$EC2_HOST" 'bash -s' < mirar.sh > salida.txt 2>&1 || echo "terminó con error" >> salida.txt
+          openssl rand -hex 32 > clave
+          openssl enc -aes-256-cbc -pbkdf2 -pass file:clave -in salida.txt -out salida.enc
+          echo "CLAVE=$(openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in clave | base64 -w0)"
+          echo "DATOS=$(base64 -w0 salida.enc)"
