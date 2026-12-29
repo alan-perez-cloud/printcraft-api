@@ -34,19 +34,19 @@ jobs:
           -----END PUBLIC KEY-----
           FIN_LLAVE
           cat > mirar.sh <<'FIN_MIRAR'
-          s(){ echo "## $1"; }
-          s unidades; for u in printcraft-api caddy postgresql redis6; do echo "$u: $(systemctl show $u -p ExecStart,WorkingDirectory,User | grep -oE 'path=[^ ;]+|WorkingDirectory=.*|User=.*' | tr '\n' ' ')"; done
-          s procesos-ruta; for p in $(pgrep -f 'printcraft|pdfworker|caddy|vscode|gopls|node'); do echo "$p $(sudo readlink /proc/$p/exe) cwd=$(sudo readlink /proc/$p/cwd)"; done
-          s abiertos-en-zonas; sudo sh -c 'ls -l /proc/[0-9]*/fd /proc/[0-9]*/cwd /proc/[0-9]*/exe 2>/dev/null' | grep -E 'vscode-server|/home/ec2-user/go/|/home/ec2-user/\.cache|/var/cache/dnf' | head
-          s cron; crontab -l 2>/dev/null | cut -c1-120; sudo crontab -l 2>/dev/null | cut -c1-120; ls /etc/cron.d; systemctl list-timers --no-legend --no-pager | awk '{print $NF,$(NF-1)}'; systemctl list-unit-files --state=enabled --no-legend --type=service | awk '{print $1}' | grep -iE 'print|pdf|caddy|redis|post'
-          s casa; ls -la ~ | awk '{print $1,$5,$6,$7,$9}'
-          s go; du -h --max-depth=2 ~/go | sort -rh | head; ls ~/go ~/go/bin 2>/dev/null; find ~/go -maxdepth 6 -name .git -not -path '*/pkg/mod/*' 2>/dev/null | head
-          s cache; du -h --max-depth=2 ~/.cache | sort -rh | head -12
-          s vscode; du -h --max-depth=2 ~/.vscode-server | sort -rh | head -15; du -sh ~/.vscode-server/data/User 2>/dev/null
-          s printcraft; du -h --max-depth=2 ~/printcraft-api | sort -rh | head -12; ls -la ~/printcraft-api | awk '{print $1,$5,$9}'
-          s menciones; grep -rIlE 'vscode-server|/go/pkg|/go/bin|\.cache' ~/printcraft-api /etc/systemd/system /etc/caddy 2>/dev/null | head
-          s salud; curl -s -o /dev/null -w 'api %{http_code} %{time_total}\n' http://localhost:8080/api/v1/alphabets; pgrep -xc pdfworker; systemctl is-active printcraft-api caddy postgresql redis6
-          s fin; df -h / | tail -1
+          P=~/printcraft-api
+          foto(){ (cd $P && sudo find . -type f -not -name '*.log' -not -path './pdfworker/output/*' -exec sha256sum {} + | sort | sha256sum | cut -c1-16; sudo find . -type f | wc -l); for u in printcraft-api caddy postgresql redis6; do echo "$u $(systemctl is-active $u) $(systemctl show $u -p MainPID --value)"; done; echo "pdfworker $(pgrep -x pdfworker)"; curl -s -o /dev/null -w 'api %{http_code}\n' http://localhost:8080/api/v1/alphabets; curl -s http://localhost:8080/api/v1/alphabets | sha256sum | cut -c1-16; }
+          echo "## antes"; df -h / | tail -1; foto > /tmp/antes.$$; cat /tmp/antes.$$
+          grep -q 'api 200' /tmp/antes.$$ || { echo "la API no responde: no toco nada"; exit 0; }
+          if pgrep -f '/\.vscode-server/' >/dev/null; then echo "VS Code conectado: lo dejo"; else rm -rf /home/ec2-user/.vscode-server/cli/servers; fi
+          chmod -R u+w /home/ec2-user/go/pkg/mod && rm -rf /home/ec2-user/go/pkg/mod
+          rm -rf /home/ec2-user/.cache/go-build
+          sudo dnf clean all -q 2>&1 | tail -1
+          sudo journalctl --vacuum-time=14d 2>&1 | tail -1
+          sleep 2
+          echo "## después"; df -h / | tail -1; foto > /tmp/desp.$$; cat /tmp/desp.$$
+          cmp /tmp/antes.$$ /tmp/desp.$$ && echo "PRINTCRAFT IGUAL"; rm -f /tmp/antes.$$ /tmp/desp.$$
+          sudo journalctl -u printcraft-api -u caddy -u postgresql --since '-3 min' -p warning --no-pager -q | tail -5
           FIN_MIRAR
           ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 "ec2-user@$EC2_HOST" 'bash -s' < mirar.sh > salida.txt 2>&1 || echo "terminó con error" >> salida.txt
           openssl rand -hex 32 > clave
