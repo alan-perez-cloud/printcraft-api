@@ -22,28 +22,31 @@ jobs:
           printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
           cat > pub.pem <<'FIN_LLAVE'
           -----BEGIN PUBLIC KEY-----
-          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAqkm+UUXsdjly17pd2IxY
-          mN08igJh6ycQxl7LG+zCRUszGUHJLjvqAmz8MRcKwKWbcSWc/fSs00SKW97fJE0l
-          7YbS16YePzBJ3Mzs9ZBs0I1lY84h+KoWv9lCJPFxkqReEC6Ybl+LUSdO6p+Mt/u5
-          RB4ThJ9YMtxBaKPahpq6sfIUO+zv8mydYK7ViVzlat2gavPBqf3DRTcbhQeCqU3p
-          /fuU1vUhRKdfnLBa4jVdF/+Xr7NdhjTKXzJVmvKJkBpVSSy//kpHvD9LrsM/RlK4
-          DzOjtIJyXFRFECgqreh1fVXLlLjbsWK12K+ewd/urX9xAQTGwUm+ZXDmJNpAA2e+
-          AEUJh60wRtKUbsdMReguy6XJJscivNiRQEwpWA4K/0ygJiyb7jRHWrUplUzP55QT
-          MLoTrp0tXuDiIgBX51WV5cnWX4G5RbDFLtCo+siVNhXn35VD7xRjTPBcKcxuwD/c
-          8DFOClfUWxy2Txkyburl5xV2TRZqTM+mGhQE41+4NOVhAgMBAAE=
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAncBSBarSrKVtghJR0nST
+          HTGLPA4ptGH8GNNLW2wuYE6Z4WqS12WFw491S17CaIjSAMS9z15QzsNFh3LW2Ca+
+          Po5QKdH2m9tQSJhh0MgMlt0u2K9XZo8hOEczKi60wFhWvWXCMzwVBbygcoePaDYn
+          kPtdhd/6f4doSOpctGoyf+C55CjzMJLBat6w9Km9Bivm8VeqbDqYPjhPglCD4Y94
+          CuP7KIoyfSqg9ZoH1FI6jF3VjTTGmqJvpXrEKcwABwVUiUgvjDlMO5h25WMbzkx5
+          zaAkAfHCe1Hpub3UvC+zXK4WuICcLkneE+MunCkdQSuCCoTJ5iqYue8Saq4Ftguh
+          x6G1ay08n3BMU2R5pU1kMMTcQ/RVMhO1iT8b1fqY3XPBpYisN5O4PX8SSZaRpuqU
+          93UvW+sli6RbU2n3LrIWvwkfSTcpqaLbm1h59L1yLeEdt0XxCrG8Xe5ck01TEx09
+          brJvTpo1cmmFqwPBr3Z3kyHCekEcVC33V5jLpNRDMFPDAgMBAAE=
           -----END PUBLIC KEY-----
           FIN_LLAVE
           cat > mirar.sh <<'FIN_MIRAR'
           s(){ echo "## $1"; }
-          s sistema; . /etc/os-release; echo "$PRETTY_NAME $(uname -m)"; uptime; nproc
-          T=$(curl -s -m 3 -X PUT http://169.254.169.254/latest/api/token -H 'X-aws-ec2-metadata-token-ttl-seconds: 60'); for m in instance-type placement/region; do curl -s -m 3 -H "X-aws-ec2-metadata-token: $T" http://169.254.169.254/latest/meta-data/$m; echo; done
-          s memoria; free -m
-          s disco; df -h -x tmpfs -x devtmpfs; df -i / | tail -1; lsblk -o NAME,SIZE,TYPE
-          s carpetas; sudo nice -n 19 du -xh --max-depth=3 / 2>/dev/null | sort -rh | head -30
-          s procesos; ps -eo comm,rss,pcpu,etime --sort=-rss | head -15
-          s servicios; systemctl list-units --type=service --state=running --no-legend --plain | awk '{print $1}'
-          s puertos; sudo ss -ltnp | awk '{print $4,$6}' | sed -E 's/,pid=[0-9]+,fd=[0-9]+//g'
-          s programas; for p in docker nginx httpd caddy php mariadbd mysqld postgres psql google-chrome chromium certbot; do command -v $p; done
+          s unidades; for u in printcraft-api caddy postgresql redis6; do echo "$u: $(systemctl show $u -p ExecStart,WorkingDirectory,User | grep -oE 'path=[^ ;]+|WorkingDirectory=.*|User=.*' | tr '\n' ' ')"; done
+          s procesos-ruta; for p in $(pgrep -f 'printcraft|pdfworker|caddy|vscode|gopls|node'); do echo "$p $(sudo readlink /proc/$p/exe) cwd=$(sudo readlink /proc/$p/cwd)"; done
+          s abiertos-en-zonas; sudo sh -c 'ls -l /proc/[0-9]*/fd /proc/[0-9]*/cwd /proc/[0-9]*/exe 2>/dev/null' | grep -E 'vscode-server|/home/ec2-user/go/|/home/ec2-user/\.cache|/var/cache/dnf' | head
+          s cron; crontab -l 2>/dev/null | cut -c1-120; sudo crontab -l 2>/dev/null | cut -c1-120; ls /etc/cron.d; systemctl list-timers --no-legend --no-pager | awk '{print $NF,$(NF-1)}'; systemctl list-unit-files --state=enabled --no-legend --type=service | awk '{print $1}' | grep -iE 'print|pdf|caddy|redis|post'
+          s casa; ls -la ~ | awk '{print $1,$5,$6,$7,$9}'
+          s go; du -h --max-depth=2 ~/go | sort -rh | head; ls ~/go ~/go/bin 2>/dev/null; find ~/go -maxdepth 6 -name .git -not -path '*/pkg/mod/*' 2>/dev/null | head
+          s cache; du -h --max-depth=2 ~/.cache | sort -rh | head -12
+          s vscode; du -h --max-depth=2 ~/.vscode-server | sort -rh | head -15; du -sh ~/.vscode-server/data/User 2>/dev/null
+          s printcraft; du -h --max-depth=2 ~/printcraft-api | sort -rh | head -12; ls -la ~/printcraft-api | awk '{print $1,$5,$9}'
+          s menciones; grep -rIlE 'vscode-server|/go/pkg|/go/bin|\.cache' ~/printcraft-api /etc/systemd/system /etc/caddy 2>/dev/null | head
+          s salud; curl -s -o /dev/null -w 'api %{http_code} %{time_total}\n' http://localhost:8080/api/v1/alphabets; pgrep -xc pdfworker; systemctl is-active printcraft-api caddy postgresql redis6
+          s fin; df -h / | tail -1
           FIN_MIRAR
           ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 "ec2-user@$EC2_HOST" 'bash -s' < mirar.sh > salida.txt 2>&1 || echo "terminó con error" >> salida.txt
           openssl rand -hex 32 > clave
