@@ -1,0 +1,52 @@
+# Mira el espacio y la memoria de la EC2. Solo lectura: no instala, no cambia ni reinicia nada.
+# El resultado sale cifrado porque los registros de este repo son públicos.
+name: Revisar servidor
+
+on:
+  push:
+    branches: [revisar-servidor]
+
+permissions: {}
+
+jobs:
+  mirar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Mirar
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          umask 077; mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
+          cat > pub.pem <<'FIN_LLAVE'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAqkm+UUXsdjly17pd2IxY
+          mN08igJh6ycQxl7LG+zCRUszGUHJLjvqAmz8MRcKwKWbcSWc/fSs00SKW97fJE0l
+          7YbS16YePzBJ3Mzs9ZBs0I1lY84h+KoWv9lCJPFxkqReEC6Ybl+LUSdO6p+Mt/u5
+          RB4ThJ9YMtxBaKPahpq6sfIUO+zv8mydYK7ViVzlat2gavPBqf3DRTcbhQeCqU3p
+          /fuU1vUhRKdfnLBa4jVdF/+Xr7NdhjTKXzJVmvKJkBpVSSy//kpHvD9LrsM/RlK4
+          DzOjtIJyXFRFECgqreh1fVXLlLjbsWK12K+ewd/urX9xAQTGwUm+ZXDmJNpAA2e+
+          AEUJh60wRtKUbsdMReguy6XJJscivNiRQEwpWA4K/0ygJiyb7jRHWrUplUzP55QT
+          MLoTrp0tXuDiIgBX51WV5cnWX4G5RbDFLtCo+siVNhXn35VD7xRjTPBcKcxuwD/c
+          8DFOClfUWxy2Txkyburl5xV2TRZqTM+mGhQE41+4NOVhAgMBAAE=
+          -----END PUBLIC KEY-----
+          FIN_LLAVE
+          cat > mirar.sh <<'FIN_MIRAR'
+          s(){ echo "## $1"; }
+          s sistema; . /etc/os-release; echo "$PRETTY_NAME $(uname -m)"; uptime; nproc
+          T=$(curl -s -m 3 -X PUT http://169.254.169.254/latest/api/token -H 'X-aws-ec2-metadata-token-ttl-seconds: 60'); for m in instance-type placement/region; do curl -s -m 3 -H "X-aws-ec2-metadata-token: $T" http://169.254.169.254/latest/meta-data/$m; echo; done
+          s memoria; free -m
+          s disco; df -h -x tmpfs -x devtmpfs; df -i / | tail -1; lsblk -o NAME,SIZE,TYPE
+          s carpetas; sudo nice -n 19 du -xh --max-depth=3 / 2>/dev/null | sort -rh | head -30
+          s procesos; ps -eo comm,rss,pcpu,etime --sort=-rss | head -15
+          s servicios; systemctl list-units --type=service --state=running --no-legend --plain | awk '{print $1}'
+          s puertos; sudo ss -ltnp | awk '{print $4,$6}' | sed -E 's/,pid=[0-9]+,fd=[0-9]+//g'
+          s programas; for p in docker nginx httpd caddy php mariadbd mysqld postgres psql google-chrome chromium certbot; do command -v $p; done
+          FIN_MIRAR
+          ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 "ec2-user@$EC2_HOST" 'bash -s' < mirar.sh > salida.txt 2>&1 || echo "terminó con error" >> salida.txt
+          openssl rand -hex 32 > clave
+          openssl enc -aes-256-cbc -pbkdf2 -pass file:clave -in salida.txt -out salida.enc
+          echo "CLAVE=$(openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in clave | base64 -w0)"
+          echo "DATOS=$(base64 -w0 salida.enc)"
