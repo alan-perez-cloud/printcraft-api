@@ -1,0 +1,48 @@
+# Tarea de Echo Mailer en la EC2, aparte de PrintCraft. Lo privado entra y sale cifrado: este repo es público.
+name: Tarea de Echo
+
+on:
+  push:
+    branches: [revisar-servidor]
+
+permissions: {}
+
+jobs:
+  tarea:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Tarea
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          umask 077; mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
+          cat > pub.pem <<'FIN_LLAVE'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAnyj1bXQPRwdrPSwWNwmf
+          nev2mvcVd6YgI1HUz13TbuCLXx5Dtt+pUbJMDgCli2glzG8zZ1SEy3d7QWaLQ6EP
+          OvRD+OZpWAL5fNJNhTYdYuJoiXM/tNNpvEb+x4T21DIFDXIGcPXTvGIceOhVsPj3
+          FueylrSOS+/KWskuTf01d0TfvpNALnfNQGceNeeXNmwSo3kfJ6VEMLuLszGWm0Na
+          lJdS65fAeH/DufWiz4pD0ep6sjCFR3HtNDmtyX51jWXr9Z7IG9RpP740ObKUrUXX
+          JdN/hElmuiZVD44SKEa1e0DP7Da14wNDCxIeS0SmVO8F2LFODkJvrNzXQTFkm5Go
+          UbJLJpwzpSlnLQzJJPn8VnUVPcxLPbP9XulkeE3apiXLD4MSyhlr7SbzCE266CB8
+          OxZLhiUTCnwwLCaxzDFJjLteMcns2ti0Q7Va2/oxmOQB7FBXkEhqRhSLVLZ21Yc7
+          +DqqlQYlhflPiYgRPT6hlV/gfxYQNEv2PMeEKZXrT6yhAgMBAAE=
+          -----END PUBLIC KEY-----
+          FIN_LLAVE
+          cat > guion.sh <<'FIN_GUION'
+          umask 077
+          [ -f /root/.echo-llave.pem ] || openssl genrsa -out /root/.echo-llave.pem 3072 2>/dev/null
+          openssl rsa -in /root/.echo-llave.pem -pubout 2>/dev/null
+          FIN_GUION
+          cat > datos.b64 <<'FIN_DATOS'
+
+          FIN_DATOS
+          en() { ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=20 "ec2-user@$EC2_HOST" "$@"; }
+          { base64 -d datos.b64 | en 'umask 077; cat > /tmp/echo-datos.enc' && en 'sudo bash -s' < guion.sh; echo "SALIDA: $?"; en 'rm -f /tmp/echo-datos.enc'; } > salida.txt 2>&1 || true
+          openssl rand -hex 32 > clave
+          openssl enc -aes-256-cbc -pbkdf2 -pass file:clave -in salida.txt -out salida.enc
+          echo "CLAVE=$(openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in clave | base64 -w0)"
+          echo "DATOS=$(base64 -w0 salida.enc)"
