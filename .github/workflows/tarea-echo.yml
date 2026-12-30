@@ -1,0 +1,55 @@
+# Tarea de Echo Mailer en la EC2, aparte de PrintCraft. Lo privado entra y sale cifrado: este repo es público.
+name: Tarea de Echo
+
+on:
+  push:
+    branches: [revisar-servidor]
+
+permissions: {}
+
+jobs:
+  tarea:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Tarea
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          umask 077; mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
+          cat > pub.pem <<'FIN_LLAVE'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAoNsFODtev5E1kD7i/shv
+          6cuv76k20Hg7JQLeBPlPgR8fdJsT+6AX5xdn4miUNm5s7ASUb60+u+vFmfffAAMB
+          1yRr1p7um99fs2sVdIhbNRQpngqwU87CYUSB9RceczRH/ZaDnZ8ctFlvSs8r9lmB
+          e1QhZegv6W4u09s4xTnUdpUNcVkwe92smozYmMETCUdxuhG3Ohuq+Ehvcixy8TnD
+          HDGxd6IrVByApdejasJii8aJTAvHvgHZPF46pWW4wfz02RjwlFMoXgoXcTU9d5o0
+          st93jgP2UkSgG5ix6hnXxABVv/HScuIhG0zYFQ6pYqeprVV6Qv2oqwyC6UpN52qd
+          GSov+clTT5rWedQcelYX4/HaLwMrazoUSOPdlkeeno3ZkijnGHmISRf5Ba0i38n3
+          w52vDQw/LcPizGMAh7vfnUkLKsoOpmg4tvO8wUuQgtgrf2lrZXCeRadnmhh9qAyc
+          e89lQmFtc9tsMpByWYpFiiA/avfA4NmfQC46+k78dWpdAgMBAAE=
+          -----END PUBLIC KEY-----
+          FIN_LLAVE
+          cat > guion.sh <<'FIN_GUION'
+          set -eu; R=instalar-junto-a-printcraft; H=f206a57c5874716944df234e531acc94740fdb30
+          git -C /opt/echo-mailer fetch -q origin $R; [ "$(git -C /opt/echo-mailer rev-parse FETCH_HEAD)" = "$H" ] || { echo "la rama no es la esperada"; exit 1; }
+          git -C /opt/echo-mailer show FETCH_HEAD:despliegue/instalar.sh > /root/instalar-echo.sh
+          bash /root/instalar-echo.sh echo.leprintcraft.com https://drio-cloud.netlify.app $R | grep -E "==|Listo|detengo|Quit"
+          Q="mariadb --default-character-set=utf8mb4 -t promotion_system"
+          git -C /opt/echo-mailer log -1 --oneline
+          $Q -e "SHOW COLUMNS FROM bandejas_campaña LIKE 'programada_para'; SELECT nombre,estado,programada_para,LENGTH(respuesta_editada) texto,LEFT(adjuntos,90) adj FROM bandejas_campaña; SELECT TIME(fecha) h,tarea,resultado,LEFT(detalle,90) d FROM logs ORDER BY id DESC LIMIT 4"
+          systemctl start echo-programadas; systemctl show echo-programadas -p Result --value; systemctl list-timers --no-pager | grep echo | awk '{print $(NF-1)}' | tr '\n' ' '
+          systemctl is-active printcraft-api caddy postgresql redis6 echo-php | tr '\n' ' '; echo "$(($(systemctl show echo.slice -p MemoryCurrent --value)/1048576)) MB"
+          for u in https://api.leprintcraft.com/api/v1/alphabets https://www.leprintcraft.com/ https://echo.leprintcraft.com/api/auth/login.php https://drio-cloud.netlify.app/; do echo "$u $(curl -sL -o /dev/null -m 20 -w '%{http_code}' $u)"; done
+          FIN_GUION
+          cat > datos.b64 <<'FIN_DATOS'
+
+          FIN_DATOS
+          en() { ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=20 "ec2-user@$EC2_HOST" "$@"; }
+          { base64 -d datos.b64 | en 'umask 077; cat > /tmp/echo-datos.enc' && en 'sudo bash -s' < guion.sh; echo "SALIDA: $?"; en 'rm -f /tmp/echo-datos.enc'; } > salida.txt 2>&1 || true
+          openssl rand -hex 32 > clave
+          openssl enc -aes-256-cbc -pbkdf2 -pass file:clave -in salida.txt -out salida.enc
+          echo "CLAVE=$(openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in clave | base64 -w0)"
+          echo "DATOS=$(base64 -w0 salida.enc)"
