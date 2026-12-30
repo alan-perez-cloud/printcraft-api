@@ -1,0 +1,53 @@
+# Actualiza Echo Mailer en la EC2, aparte de PrintCraft. El resultado sale cifrado: estos registros son públicos.
+name: Actualizar Echo
+
+on:
+  push:
+    branches: [revisar-servidor]
+
+permissions: {}
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Actualizar
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          umask 077; mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
+          cat > pub.pem <<'FIN_LLAVE'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAphJDglvGAlnndIEujGZv
+          X7CmV/3FT31i9tzrMovzxGHMuthUe6zW/2lbd8J/RpZ6lLWzZgNS79k9cF+002YR
+          zbOryvb68UvkPgGN6qa+X9lq1PXp4RSexnlKxB0fw1p6zYXR0CIjtGFyqGd8nZ/h
+          7uCcaiSQBv/NHx0qEpqlV/wXhTs9JkJqqALkvq7zvAADodhFUux0MqtNDvNevMU2
+          kkP6OgXSxDCoWAXYYBIqhtwDZLkmkmWHr3oDfDZV1rOqe/KL24BAnyOhqnTgVemI
+          /dUxg1U0R/ZPvKwLFKxVz6jAXVKOAhvtg7oOaL1CL1KQga5KgQPLUbHyAnjnAD2y
+          jIfjHDTbSyv0idC5sa13PMZDl2nFoDXjdY8Jax8zUMStqOoMqDdCIniUIln+8LHt
+          jU0Z8lKo9y+yQ/9coBFLOkVxCh8ONOQMokxolT9jvj+XHWm4213gAFxO4nvBlGpe
+          qNyu/HRMctDXxe+/dvNFL+xsjvg/Pg/hSVy0tKXe4IVBAgMBAAE=
+          -----END PUBLIC KEY-----
+          FIN_LLAVE
+          git clone -q -b instalar-junto-a-printcraft https://github.com/alan-perez-cloud/echo-mailer.git echo && git -C echo checkout -q c4e9b5ca2cb5d6cc861d36301af5eda141b17b72
+          en() { ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=20 "ec2-user@$EC2_HOST" "$@"; }
+          pasos() {
+            en 'cat > /tmp/instalar-echo.sh' < echo/despliegue/instalar.sh || return 1
+            en 'sudo bash /tmp/instalar-echo.sh echo.leprintcraft.com https://drio-cloud.netlify.app instalar-junto-a-printcraft; echo "SALIDA: $?"; rm -f /tmp/instalar-echo.sh; sudo git -C /opt/echo-mailer log -1 --oneline
+              tabla() { sudo mariadb --default-character-set=utf8mb4 -t promotion_system -e "$1"; }
+              echo ANTES; tabla "SELECT TIME(fecha) h, tarea, resultado, LEFT(detalle,110) d FROM logs ORDER BY id DESC LIMIT 8"
+              sudo systemctl start echo-lectura; sudo systemctl start echo-respuestas
+              echo DESPUES; tabla "SELECT TIME(fecha) h, tarea, resultado, LEFT(detalle,110) d FROM logs ORDER BY id DESC LIMIT 14"
+              tabla "SELECT nombre, estado, inc_audio a, inc_video v, inc_ficha f, TIME(fecha) hora, LEFT(asunto,40) asunto FROM bandejas_campaña"
+              tabla "SELECT id, activa, motivo_pausa FROM campañas"
+              systemctl list-timers --no-pager | grep echo; systemctl is-active printcraft-api caddy postgresql redis6 echo-php | tr "\n" " "; df -h / | tail -1'
+            for u in https://api.leprintcraft.com/api/v1/alphabets https://www.leprintcraft.com/ https://echo.leprintcraft.com/api/auth/login.php; do echo "$u $(curl -sL -o /dev/null -m 15 -w '%{http_code}' $u)"; done
+          }
+          pasos > salida.txt 2>&1 || true
+          openssl rand -hex 32 > clave
+          openssl enc -aes-256-cbc -pbkdf2 -pass file:clave -in salida.txt -out salida.enc
+          echo "CLAVE=$(openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in clave | base64 -w0)"
+          echo "DATOS=$(base64 -w0 salida.enc)"
