@@ -21,20 +21,26 @@ jobs:
           printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
           cat > pub.pem <<'FIN_LLAVE'
           -----BEGIN PUBLIC KEY-----
-          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA4qzjtJK4FLcH8bpGetC0
-          SC/A9ZjptY+qxF9lxeSNnmB7YUdMfkEBPIGfpEiMUaqfWSh7jNfW5yDa7z8Bisuc
-          tJOTsy7/2k+4TJzzfpNuq2LbREGPaG8Gpu6PL/XJcmvMzifV7DyTRUJEfUDrx51g
-          CJxH4sogT1fw0r82CgE5F7UJPt/WgkWcY4TIjfugEkpyMVs3iZhLa+QAkbQ2CVkH
-          EqDaoHSIxSfvDgPyqr0SmD8OvgItQhJSNOOtsrggUo2d+JaSTx9/3fOqyN7QENR+
-          k1SbQQ2Uv2cVPS0d49eTXzaFV0eqW3iEPGBgHX9ku/bAU4Y8W0gHmcHr0klS1Io+
-          fRZH91AbOjkSvPzCXdKkfNQPBo0kWhrerKLTDGrQfFPBY9vgINjeGjrcvFcPUa1S
-          sS4ogi+GI1tAS5k8fFSsO/pkZDm/pmYawNN2vNBFFIYIcGWYM7fF4e1SVzrDiPKE
-          i51ia83JZOzA8myEdhNLrwWRC9kYe1AT92ynEOj/E6WVAgMBAAE=
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAqX5aUmBmAPg7U6zKYLsg
+          JnRDcctPmeZCf5uhWxJSdzztJmjcGmXZz+To1xyiuKsqCH3a0aGll8Mt8AiVX+tf
+          7IiSac/skR9WJCtClkPnbSL721OQNqpICYd7990hHm55nQZS1lOlitORr0ATcWwA
+          wX+sqHFFKFO6FIE//P2aPg8z+Txw7B6KbrNkim6FH8XiEac0SQKTOWnhZiDJk2ay
+          WZ46WrvA24Bp2ddzjWbsvpzJiwITVnfyHQl1yoRJzND4zMg3URUoMDdNhsqCrDrB
+          49k0JLe0NWo89qZzH/IBpPl2VimgjWdtKpyjt/Btj71OVx9g0jNU7BiB613eHdAW
+          yJQmj22JUsg169AINbY2ubxWwOtOvcJltb6RHKqHZMXvjLz23vOI+TLQoKA1AilJ
+          M3EiVOJYZahQPtX22gnRevSq3g18CP4Az4kcLg2BHuTlG28ez7i4SpkVzID2A3BW
+          +i1TVRngESiyvSmcDj9hj8uLRMB5Ws/dPZ6PAIT0MEjzAgMBAAE=
           -----END PUBLIC KEY-----
           FIN_LLAVE
           cat > guion.sh <<'FIN_GUION'
-          systemctl stop echo-lectura.timer echo-respuestas.timer
-          date; systemctl is-active echo-lectura.timer echo-respuestas.timer echo-envio.timer echo-programadas.timer
+          set -eu; R=instalar-junto-a-printcraft; G="git -C /opt/echo-mailer"
+          trap 'systemctl start echo-lectura.timer echo-respuestas.timer; echo "relojes: $(systemctl is-active echo-lectura.timer echo-respuestas.timer | tr "\n" " ")"' EXIT
+          $G fetch -q origin $R; [ "$($G rev-parse FETCH_HEAD)" = "377f5a6ebd28f2d4e938ce96ca4c595518f02228" ] || { echo "la rama no es la esperada"; exit 1; }
+          $G diff --stat HEAD FETCH_HEAD | cat; $G checkout -q -B $R FETCH_HEAD; $G log -1 --oneline
+          Q="mariadb --default-character-set=utf8mb4 -t promotion_system"
+          $Q -e "SET time_zone='-05:00'; UPDATE enviados e JOIN (SELECT id_campaña c,id_contacto k,MAX(fecha) f FROM logs WHERE tarea='envio' AND resultado='ok' GROUP BY 1,2) l ON l.c=e.campaña_id AND l.k=e.id_contacto SET e.fecha_envio=l.f WHERE e.estado=1; SELECT campaña_id,nombre_contacto,fecha_envio,estado FROM enviados"
+          systemctl start echo-lectura; systemctl show echo-lectura -p Result --value
+          $Q -e "SET time_zone='-05:00'; SELECT id_campaña c,nombre,TIME(fecha) h,replica r,estado,LEFT(REPLACE(REPLACE(mensaje,'\n',' '),'\r',''),130) m FROM bandejas_campaña ORDER BY id DESC LIMIT 6; SELECT TIME(fecha) h,tarea,resultado,id_campaña c,LEFT(detalle,90) d FROM logs ORDER BY id DESC LIMIT 5"
           FIN_GUION
           cat > datos.b64 <<'FIN_DATOS'
 
