@@ -1,0 +1,49 @@
+# Tarea de Echo Mailer en la EC2, aparte de PrintCraft. Lo privado entra y sale cifrado: este repo es público.
+name: Tarea de Echo
+
+on:
+  push:
+    branches: [revisar-servidor]
+
+permissions: {}
+
+jobs:
+  tarea:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Tarea
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          umask 077; mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
+          cat > pub.pem <<'FIN_LLAVE'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAp4Y/W6EwPCvKGNV115O8
+          En/It2s90ImYty8cTbDVieXARXFEe0kIUvHKOTJsDOTE+ACVyGnql5L4mlxLphWm
+          VNRMll5JXehuTzTmgQNoU5me33Gd3/vsHW34bpMIea0EIR5ClxlrVPKcDbXLRhGu
+          xU1QEafUqKqzNzCJN0H9Q7xaJqW34/JdFudfssWPLjFvkTzjCTuaWtZLFj14bSlj
+          sLvlAF3ZPlf/9pV41eQA4xZjefNnEMGyzmSHxVRLrp27fVNtj9cJdkxfPLvi4Kdb
+          52xP4Wc5tbdpgElwtNuRKyk7E5uH22VJ53Ld9cKtseeKiWqlwJv3oC5VEazWRrpK
+          pCGm8tQtc0KL9f61PYV6WpYnWenr7fBjFA1nfroDJNpN47CD7ARGPMVBSgGpDXih
+          l5YT7ir/MPgHtKh00dbyZfuLZ06gXRbHc8G/br8hml8l3Q4sOmjikq62xL/3R56j
+          df6bCbpb+IB1tuV4HJjJH5cteVEI37yZfY6OQ2FQlAqVAgMBAAE=
+          -----END PUBLIC KEY-----
+          FIN_LLAVE
+          cat > guion.sh <<'FIN_GUION'
+          set -eu; R=instalar-junto-a-printcraft; G="git -C /opt/echo-mailer"
+          $G fetch -q origin $R; [ "$($G rev-parse FETCH_HEAD)" = "55d4ab7485daaecd51d7f2f47f82ac172ac69339" ] || { echo "la rama no es la esperada"; exit 1; }
+          $G diff --stat HEAD FETCH_HEAD -- api | cat; $G checkout -q -B $R FETCH_HEAD; $G log -1 --oneline; php -l /opt/echo-mailer/api/fichas/fichas.php
+          systemctl reload echo-php 2>/dev/null || true; systemctl is-active printcraft-api echo-php | tr '\n' ' '; grep '^MODO_PRUEBA' /opt/echo-mailer/api/bandeja/.env
+          FIN_GUION
+          cat > datos.b64 <<'FIN_DATOS'
+
+          FIN_DATOS
+          en() { ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=20 "ec2-user@$EC2_HOST" "$@"; }
+          { base64 -d datos.b64 | en 'umask 077; cat > /tmp/echo-datos.enc' && en 'sudo bash -s' < guion.sh; echo "SALIDA: $?"; en 'rm -f /tmp/echo-datos.enc'; } > salida.txt 2>&1 || true
+          openssl rand -hex 32 > clave
+          openssl enc -aes-256-cbc -pbkdf2 -pass file:clave -in salida.txt -out salida.enc
+          echo "CLAVE=$(openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in clave | base64 -w0)"
+          echo "DATOS=$(base64 -w0 salida.enc)"
