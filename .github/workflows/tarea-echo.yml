@@ -1,0 +1,57 @@
+# Tarea de Echo Mailer en la EC2, aparte de PrintCraft. Lo privado entra y sale cifrado: este repo es público.
+name: Tarea de Echo
+
+on:
+  push:
+    branches: [revisar-servidor]
+
+permissions: {}
+
+jobs:
+  tarea:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Tarea
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          umask 077; mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
+          cat > pub.pem <<'FIN_LLAVE'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAhpzRSWYbjgTo0Mk6ZijE
+          UbEYUcW7WZVZvI8pT8SRhJ2HjfJK7mJcDc4h4Eh+c/zyll9Fq93dmB9y1s1NxX8X
+          iID21NtrFWrQOKSi8Z5PgcBArmnod5rvsdjDDxaukE92vB+flLpcQKwGDnf6qz8B
+          /+N0lyN0hW4TorINg1Mfoa8+V6yRlcvLAOOQMSxWW4wcDo411lBttwUxKxJjFnIt
+          JekZp4tJLrl2XpagpAFP67mxFf9O/05RP/kWcLMgDTLAr+Cw4RpNjI7yy+JF+yUJ
+          KAwjADn0X+LjLzCyLCkqaWxgg7e0R7bUCC6rRFs7j2IsGZqwiAqSEFKvErCG3ASF
+          hSNsPupVXLcTB4BVEqqBqA1z5NXjOAl+n6/Js9D9/qT/1FDmDGl4xc3QIa9RotPT
+          tK2Bnr0DChlN28z6huXt6fJ6Lq85QbSm4DKmhHCB8TyZSzwNWH2oP8S2s9XXihOl
+          T2pCPzpRi2Jlw+JCGMt4SynScnVxY8VWrJEJDQutOu3FAgMBAAE=
+          -----END PUBLIC KEY-----
+          FIN_LLAVE
+          cat > guion.sh <<'FIN_GUION'
+          set -eu; F=/opt/echo-mailer/api/bandeja/.env; Q="mariadb --default-character-set=utf8mb4 -t promotion_system"
+          $Q -e "SELECT id,nombre_lanzamiento,activa,programada_para FROM campañas"
+          P=$(mariadb -N --default-character-set=utf8mb4 promotion_system -e "SELECT COUNT(*) FROM enviados e JOIN media_contacts m ON m.id=e.id_contacto WHERE e.estado=0 AND m.music_genre<>'Prueba'")
+          echo "envíos pendientes a medios reales: $P"; [ "$P" = 0 ] || { echo "hay pendientes: no lo apago"; exit 1; }
+          stat -c '%U:%G %a' $F; [ "$(grep -c '^MODO_PRUEBA=' $F)" = 1 ]
+          cp -p $F /root/env-antes-de-apagar-prueba; chmod 600 /root/env-antes-de-apagar-prueba
+          sed -i 's/^MODO_PRUEBA=.*/MODO_PRUEBA=0/' $F; grep '^MODO_PRUEBA' $F; stat -c '%U:%G %a' $F
+          cat > /tmp/m.php <<'P'
+          <?php require '/opt/echo-mailer/api/vendor/autoload.php'; require '/opt/echo-mailer/api/config/modo_prueba.php'; echo modoPrueba()?"Echo dice: prueba\n":"Echo dice: real\n", columnaCorreo(),"\n";
+          P
+          chmod 644 /tmp/m.php; sudo -u echo-mailer php /tmp/m.php; rm -f /tmp/m.php
+          systemctl is-active printcraft-api echo-php echo-envio.timer echo-lectura.timer echo-respuestas.timer echo-programadas.timer | tr '\n' ' '
+          FIN_GUION
+          cat > datos.b64 <<'FIN_DATOS'
+
+          FIN_DATOS
+          en() { ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=20 "ec2-user@$EC2_HOST" "$@"; }
+          { base64 -d datos.b64 | en 'umask 077; cat > /tmp/echo-datos.enc' && en 'sudo bash -s' < guion.sh; echo "SALIDA: $?"; en 'rm -f /tmp/echo-datos.enc'; } > salida.txt 2>&1 || true
+          openssl rand -hex 32 > clave
+          openssl enc -aes-256-cbc -pbkdf2 -pass file:clave -in salida.txt -out salida.enc
+          echo "CLAVE=$(openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in clave | base64 -w0)"
+          echo "DATOS=$(base64 -w0 salida.enc)"
