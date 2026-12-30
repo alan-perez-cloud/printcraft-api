@@ -1,0 +1,52 @@
+# Tarea de Echo Mailer en la EC2, aparte de PrintCraft. Lo privado entra y sale cifrado: este repo es público.
+name: Tarea de Echo
+
+on:
+  push:
+    branches: [revisar-servidor]
+
+permissions: {}
+
+jobs:
+  tarea:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Tarea
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          umask 077; mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
+          cat > pub.pem <<'FIN_LLAVE'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAw02Jnfuo8OmiifnOoEjg
+          qlju4O5YQGCMtGtzU1m2Jf0dyD3Oo6kS1MvIaEv74pMHY+VZ6sGdMJgHYLDBz5G6
+          mLIZNm+Ej9M/IdRI/39VMMD18i95QuwL/ySHeGsZUeFCLxXLYhgVAqu0HKmbEyL7
+          oDHWg47foB8o6HNSwOu/81sQ1xPEsuaGgYH86wPqMODvqdSnUFwWgCwd5VyF+Gdk
+          CzcoRPyztW375aoIzpiW5VBXKYZtsbrE5pfAM++BnLcEQww47o82e+sdVq+V2SPQ
+          NN8U2vkv2+Jx4AGJjmHukQ6cHir7A4Kq8PA6K4//9JBYvdlGNW3dl/rZcfsuek95
+          7MvdSJtgbXlZrMi/N1tMH3aJKPX5IHEwtKhhORN3mcrQS9qLBKLR7LN+HGA4GD5C
+          xQpoZuRb+JF6OdyQQOOdpakvLiRFpgyCuAZ3e9U80rvgDFhcr/oHcEmxV120V30K
+          4E9fVQFDkObe5iakX7CvsVXhkUotSmLLsjeL9i8+8JTdAgMBAAE=
+          -----END PUBLIC KEY-----
+          FIN_LLAVE
+          cat > guion.sh <<'FIN_GUION'
+          set -eu; F=/opt/echo-mailer/api/bandeja/.env
+          sed -i 's/^MODO_PRUEBA=.*/MODO_PRUEBA=1/' $F; grep '^MODO_PRUEBA' $F; stat -c '%U:%G %a' $F
+          cat > /tmp/m.php <<'P'
+          <?php require '/opt/echo-mailer/api/vendor/autoload.php'; require '/opt/echo-mailer/api/config/modo_prueba.php'; echo modoPrueba()?"Echo dice: prueba\n":"Echo dice: real\n";
+          P
+          chmod 644 /tmp/m.php; sudo -u echo-mailer php /tmp/m.php; rm -f /tmp/m.php /root/env-antes-de-apagar-prueba
+          mariadb --default-character-set=utf8mb4 -t promotion_system -e "SELECT id,nombre_lanzamiento,activa,programada_para FROM campañas; SELECT COUNT(*) enviados_a_reales FROM enviados e JOIN media_contacts m ON m.id=e.id_contacto WHERE m.music_genre<>'Prueba' AND e.estado=1"
+          FIN_GUION
+          cat > datos.b64 <<'FIN_DATOS'
+
+          FIN_DATOS
+          en() { ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=20 "ec2-user@$EC2_HOST" "$@"; }
+          { base64 -d datos.b64 | en 'umask 077; cat > /tmp/echo-datos.enc' && en 'sudo bash -s' < guion.sh; echo "SALIDA: $?"; en 'rm -f /tmp/echo-datos.enc'; } > salida.txt 2>&1 || true
+          openssl rand -hex 32 > clave
+          openssl enc -aes-256-cbc -pbkdf2 -pass file:clave -in salida.txt -out salida.enc
+          echo "CLAVE=$(openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in clave | base64 -w0)"
+          echo "DATOS=$(base64 -w0 salida.enc)"
