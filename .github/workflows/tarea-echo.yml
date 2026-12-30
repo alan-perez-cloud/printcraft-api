@@ -21,29 +21,20 @@ jobs:
           printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
           cat > pub.pem <<'FIN_LLAVE'
           -----BEGIN PUBLIC KEY-----
-          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAoa0vDYga6P6bT+1L/4YV
-          JZGjURhB3LbgIvnW4l/Q3RRkVTgOzPAGEnYOF2rXj5Ot0aqqP/UladaifMWAW7Wk
-          nuOixM3dafNqaK2jlr8lGfJr2y9KYCOBu4niVROCXlfR+NDryt0RXzoPZwMWsybY
-          c7doShIjV24Q+qrh9wxUR8yMbi5KyD/iozPGVaxRUXSZJNFu0jkxjrFVpWdcf+aa
-          j3idSQx4MBz3i46Bbj+AkVQaxwysQvBPIw1W/uspyteLLj5dywl3VdT3eHzvem/6
-          iYAzYniphYa/9pipnSCIBQCz9xZdaJKC1F45V7ykQpLRipJQQA1ioP38mdRhYnDH
-          /upZPH5EBHJBU2AOEqg9bvoL9LE6qrvA2x8fk4uARNjqoptwV4QOmaiZQ7rYx+2j
-          GKa8I138odEce8d0X3uz/DsBubVCKD3opJYs3nh2RfH5vXsf30v6CkppMMsRlM9g
-          YMk9xqMFpWUDwjU6aAxy0oogMpgG249Z3gQnWcZOhdbZAgMBAAE=
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA4qzjtJK4FLcH8bpGetC0
+          SC/A9ZjptY+qxF9lxeSNnmB7YUdMfkEBPIGfpEiMUaqfWSh7jNfW5yDa7z8Bisuc
+          tJOTsy7/2k+4TJzzfpNuq2LbREGPaG8Gpu6PL/XJcmvMzifV7DyTRUJEfUDrx51g
+          CJxH4sogT1fw0r82CgE5F7UJPt/WgkWcY4TIjfugEkpyMVs3iZhLa+QAkbQ2CVkH
+          EqDaoHSIxSfvDgPyqr0SmD8OvgItQhJSNOOtsrggUo2d+JaSTx9/3fOqyN7QENR+
+          k1SbQQ2Uv2cVPS0d49eTXzaFV0eqW3iEPGBgHX9ku/bAU4Y8W0gHmcHr0klS1Io+
+          fRZH91AbOjkSvPzCXdKkfNQPBo0kWhrerKLTDGrQfFPBY9vgINjeGjrcvFcPUa1S
+          sS4ogi+GI1tAS5k8fFSsO/pkZDm/pmYawNN2vNBFFIYIcGWYM7fF4e1SVzrDiPKE
+          i51ia83JZOzA8myEdhNLrwWRC9kYe1AT92ynEOj/E6WVAgMBAAE=
           -----END PUBLIC KEY-----
           FIN_LLAVE
           cat > guion.sh <<'FIN_GUION'
-          Q="mariadb --default-character-set=utf8mb4 -t promotion_system"
-          grep -q '^MODO_PRUEBA=1' /opt/echo-mailer/api/bandeja/.env || { echo "el modo prueba no está encendido: no lanzo"; exit 1; }
-          N=$(mariadb -N --default-character-set=utf8mb4 promotion_system -e "SELECT COUNT(*) FROM enviados e JOIN media_contacts m ON m.id=e.id_contacto WHERE e.campaña_id=2 AND m.music_genre='Prueba' AND m.email=m.test_email"); T=$(mariadb -N --default-character-set=utf8mb4 promotion_system -e "SELECT COUNT(*) FROM enviados WHERE campaña_id=2")
-          [ "$N" = 3 ] && [ "$T" = 3 ] || { echo "no son los tres de prueba: $N de $T"; exit 1; }
-          cat > /tmp/lanza.php <<'P'
-          <?php require '/opt/echo-mailer/api/vendor/autoload.php'; require '/opt/echo-mailer/api/config/conexion.php'; require_once '/opt/echo-mailer/api/config/logs.php'; require '/opt/echo-mailer/api/config/lanzar.php';
-          $con = conectar(); if ($f = falloDeCuenta($con, 2, false)) exit("cuenta: $f\n"); echo lanzarCampana($con, 2) ? "lanzada\n" : "no se pudo lanzar\n";
-          P
-          chmod 644 /tmp/lanza.php; sudo -u echo-mailer php /tmp/lanza.php; rm -f /tmp/lanza.php
-          systemctl start echo-envio
-          $Q -e "SELECT TIME(fecha) h,tarea,resultado,id_campaña c,LEFT(detalle,90) d FROM logs ORDER BY id DESC LIMIT 5; SELECT id,nombre_lanzamiento,activa,motivo_pausa FROM campañas; SELECT m.name,e.estado FROM enviados e JOIN media_contacts m ON m.id=e.id_contacto WHERE campaña_id=2"
+          systemctl stop echo-lectura.timer echo-respuestas.timer
+          date; systemctl is-active echo-lectura.timer echo-respuestas.timer echo-envio.timer echo-programadas.timer
           FIN_GUION
           cat > datos.b64 <<'FIN_DATOS'
 
