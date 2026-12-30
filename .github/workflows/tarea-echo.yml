@@ -1,0 +1,50 @@
+# Tarea de Echo Mailer en la EC2, aparte de PrintCraft. Lo privado entra y sale cifrado: este repo es público.
+name: Tarea de Echo
+
+on:
+  push:
+    branches: [revisar-servidor]
+
+permissions: {}
+
+jobs:
+  tarea:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Tarea
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          umask 077; mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2.pem
+          cat > pub.pem <<'FIN_LLAVE'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAwW15ItNSclgeqz3HSsJy
+          7bRIjlsZIoPcPPIS1zQL62nQDGP7LMpIpNjb7me9SbHySl0it4j4Mcic4aZwdNtw
+          zpHOa+e+sdkMD+s9h2WO0Tgpchr3wqTPQmEDVaeZ47nFjl6CYRUEIXLbxm+beeoJ
+          T3tLHt2i9iU3rDeR1XX9NRNGYjrU9Pj3tNtKWKHK1F4qhBCnjglIZRnnzF2vV7aF
+          qQhbRmkp7Ra7pPi2+9cnNGnBDX7sSzeKIAXTDpYGoOwztOkth6/0unIbKDYdFlO9
+          p2Lyrb1VUWvmfqvmG1YvWnwRoioW8+DLk0XhCQba5xConDZtTyQvtFMLujXQOsxF
+          MZmeVcUrFagcBGtNu9bpq1dJuPairSG+8G9RPfpOUOkcSs4/wLV1KYrVA3cdTgWG
+          3wwNJJKYjR2tQqdsqGhUv5Oq0x4e+z2mjcm+WaV9abuAJRHYAcaUKrS32ej0RqYe
+          kIEoM1seaxJ1PfM2/B+tHmkEQAaOIg/VARmQx15tY02zAgMBAAE=
+          -----END PUBLIC KEY-----
+          FIN_LLAVE
+          cat > guion.sh <<'FIN_GUION'
+          Q="mariadb --default-character-set=utf8mb4 -t promotion_system"
+          grep '^MODO_PRUEBA' /opt/echo-mailer/api/bandeja/.env
+          systemctl start echo-lectura; systemctl show echo-lectura -p Result --value
+          systemctl start echo-respuestas; systemctl show echo-respuestas -p Result --value
+          $Q -e "SET time_zone='-05:00'; SELECT id,id_campaña c,nombre,idioma,fecha,replica r,estado e,inc_audio a,inc_video v,inc_ficha f,LEFT(REPLACE(REPLACE(mensaje,'\n',' '),'\r',''),110) m FROM bandejas_campaña WHERE id_campaña=2 ORDER BY id; SELECT TIME(fecha) h,tarea,resultado,LEFT(detalle,110) d FROM logs ORDER BY id DESC LIMIT 8"
+          FIN_GUION
+          cat > datos.b64 <<'FIN_DATOS'
+
+          FIN_DATOS
+          en() { ssh -i ~/.ssh/ec2.pem -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=20 "ec2-user@$EC2_HOST" "$@"; }
+          { base64 -d datos.b64 | en 'umask 077; cat > /tmp/echo-datos.enc' && en 'sudo bash -s' < guion.sh; echo "SALIDA: $?"; en 'rm -f /tmp/echo-datos.enc'; } > salida.txt 2>&1 || true
+          openssl rand -hex 32 > clave
+          openssl enc -aes-256-cbc -pbkdf2 -pass file:clave -in salida.txt -out salida.enc
+          echo "CLAVE=$(openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in clave | base64 -w0)"
+          echo "DATOS=$(base64 -w0 salida.enc)"
