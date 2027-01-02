@@ -10,13 +10,12 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// CreateCheckout crea el link de pago con el proveedor activo.
-// Si POLAR_ACCESS_TOKEN está en el .env se usa Polar; si no, Lemon Squeezy.
+// CreateCheckout crea el link de pago con Polar.
 func CreateCheckout(orderID int, product string, amount float64, guestToken string) (string, error) {
-	if os.Getenv("POLAR_ACCESS_TOKEN") != "" {
-		return createPolarCheckout(orderID)
+	if os.Getenv("POLAR_ACCESS_TOKEN") == "" {
+		return "", errors.New("pagos no configurados: falta POLAR_ACCESS_TOKEN")
 	}
-	return createLemonCheckout(orderID, product)
+	return createPolarCheckout(orderID)
 }
 
 // paidOrder: datos del pago que llegan en el webhook, sea del proveedor que sea.

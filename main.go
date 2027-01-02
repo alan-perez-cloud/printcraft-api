@@ -63,7 +63,6 @@ func main() {
 	mux.HandleFunc("POST /api/v1/orders", createOrder)
 	mux.HandleFunc("POST /api/v1/auth/register", register)
 	mux.HandleFunc("POST /api/v1/auth/login", login)
-	mux.HandleFunc("POST /api/v1/webhooks/lemonsqueezy", lemonSqueezyWebhook)
 	mux.HandleFunc("POST /api/v1/webhooks/polar", polarWebhook)
 	mux.HandleFunc("GET /api/v1/alphabets", getAlphabets)
 	mux.HandleFunc("GET /api/v1/keyboard-layouts/{alphabet}", getKeyboardLayout)
